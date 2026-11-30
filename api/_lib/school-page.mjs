@@ -84,6 +84,37 @@ export function contentWordCount(content) {
   return (text.match(/[\p{L}\p{N}]+(?:[-'][\p{L}\p{N}]+)*/gu) || []).length;
 }
 
+// Styles for the plain listing pages (also used by the profile's <noscript> copy).
+const LISTING_CSS = `    .seo-content { max-width: 960px; margin: 0 auto; }
+    .seo-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 16px; margin-top: 24px; }
+    .seo-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface,#fff); }
+    .seo-card h2,.seo-card h3 { margin-top: 0; }
+    .seo-details { display: grid; grid-template-columns: minmax(140px,1fr) 2fr; gap: 10px 20px; }
+    .seo-details dt { font-weight: 600; color: var(--ink-soft); }
+    .seo-details dd { margin: 0; overflow-wrap: anywhere; }
+    .seo-gallery { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+    .seo-gallery img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg,#f4f6f9); }
+    .seo-gallery img.is-logo { object-fit: contain; background: #fff; padding: 12px; }`;
+
+// Pages under /schools/, /states/ and /cities/ use <base href="/">, which makes
+// a fragment link such as "Skip to content" (href="#main") point at the
+// homepage. This keeps fragment links on the current page.
+const FRAGMENT_LINK_FIX = `<script>
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    e.preventDefault();
+    if (!id) return;
+    var t = document.getElementById(id);
+    if (!t) return;
+    if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+    t.scrollIntoView();
+    t.focus({ preventScroll: true });
+    history.replaceState(null, "", "#" + id);
+  });
+  </script>`;
+
 export function pageTemplate({ title, description, canonical, content, robots: robotsOverride }) {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(description);
@@ -117,17 +148,9 @@ export function pageTemplate({ title, description, canonical, content, robots: r
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/styles.css?v=20261116" />
   <style>
-    .seo-content { max-width: 960px; margin: 0 auto; }
-    .seo-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 16px; margin-top: 24px; }
-    .seo-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface,#fff); }
-    .seo-card h2,.seo-card h3 { margin-top: 0; }
-    .seo-details { display: grid; grid-template-columns: minmax(140px,1fr) 2fr; gap: 10px 20px; }
-    .seo-details dt { font-weight: 600; color: var(--ink-soft); }
-    .seo-details dd { margin: 0; overflow-wrap: anywhere; }
-    .seo-gallery { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
-    .seo-gallery img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg,#f4f6f9); }
-    .seo-gallery img.is-logo { object-fit: contain; background: #fff; padding: 12px; }
+${LISTING_CSS}
   </style>
+  ${FRAGMENT_LINK_FIX}
 </head>
 <body>
 <script src="/assets/site-chrome.js?v=20261002"></script>
@@ -217,7 +240,86 @@ export function renderSchoolPage(school) {
     canonical,
     content,
   });
-  return { html, canonical, indexable: contentWordCount(content) >= MIN_INDEXABLE_WORDS };
+  return { html, canonical, content, indexable: contentWordCount(content) >= MIN_INDEXABLE_WORDS };
+}
+
+// The full /schools/<slug> page: the interactive profile (school.html, with
+// parent ratings, reviews, Write a review, Save, Compare and similar schools)
+// served at the clean URL, with title, description, canonical, robots, social
+// tags and JSON-LD filled in on the server so crawlers see them without JS.
+// The plain listing goes in a <noscript> block for visitors and crawlers that
+// don't run JavaScript. Robots follows the same 60-word rule as the listing,
+// so thin listings stay noindex and out of the sitemap.
+//
+// `template` is the raw school.html text. Returns null if it doesn't look like
+// school.html, so the caller can fall back to renderSchoolPage().
+export function renderProfilePage(school, template) {
+  if (typeof template !== "string" || !template.includes('id="schoolMain"') || !template.includes('<main id="main">')) {
+    return null;
+  }
+  const listing = renderSchoolPage(school);
+  const id = schoolSlug(school.id);
+  const location = [school.city, STATE_NAMES[school.state] || school.state].filter(Boolean).join(", ");
+  const url = `${SITE}/schools/${id}`;
+  const title = `${school.name} in ${location || "the United States"} | Islamic School Review`;
+  const description = school.description
+    ? clip(String(school.description).replace(/\s+/g, " ").trim(), 155)
+    : `Parent reviews, ratings and listing details for ${school.name}${location ? ` in ${location}` : ""}.`;
+  const robots = listing.indexable ? "index,follow" : "noindex,follow";
+  const cover = schoolPhotos(school)[0];
+  const t = escapeHtml(title);
+  const d = escapeHtml(description);
+  const u = escapeHtml(url);
+  const img = escapeHtml(cover ? cover.url : `${SITE}/assets/og-image.svg`);
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "School",
+    name: school.name,
+    url,
+    description: school.description || undefined,
+    telephone: school.phone || undefined,
+    image: cover ? cover.url : undefined,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: school.address || undefined,
+      addressLocality: school.city || undefined,
+      addressRegion: school.state || undefined,
+      addressCountry: "US",
+    },
+    sameAs: /^https?:\/\//i.test(school.website || "") ? [school.website] : undefined,
+  }).replace(/</g, "\\u003c");
+
+  const meta = (attr, name, value) => [
+    new RegExp(`<meta ${attr}="${name}" content="[^"]*"\\s*/?>`),
+    `<meta ${attr}="${name}" content="${value}" />`,
+  ];
+  const swaps = [
+    [/<head>/, `<head>\n  <base href="/" />`],
+    [/<title>[\s\S]*?<\/title>/, `<title>${t}</title>\n  <meta name="robots" content="${robots}" />`],
+    meta("name", "description", d),
+    [/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${u}" />`],
+    meta("property", "og:url", u),
+    meta("property", "og:title", t),
+    meta("property", "og:description", d),
+    meta("property", "og:image", img),
+    meta("name", "twitter:title", t),
+    meta("name", "twitter:description", d),
+    meta("name", "twitter:image", img),
+    [/<script id="schoolJsonLd" type="application\/ld\+json">[\s\S]*?<\/script>/, `<script id="schoolJsonLd" type="application/ld+json">${jsonLd}</script>`],
+    [/<\/head>/, `  <noscript><style>\n${LISTING_CSS}\n  </style></noscript>\n  ${FRAGMENT_LINK_FIX}\n</head>`],
+    [/<main id="main">/, `<main id="main">\n<noscript><section class="section section--alt"><div class="container seo-content">\n${listing.content}\n</div></section></noscript>`],
+  ];
+  // A function replacement inserts the text literally ("$&", "$'" in school text stay as typed).
+  return swaps.reduce((html, [pattern, value]) => html.replace(pattern, () => value), template);
+}
+
+// Shortens text to at most `max` characters at a word boundary, adding "…".
+function clip(text, max) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
 }
 
 export function renderNotFoundPage({

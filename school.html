@@ -488,9 +488,14 @@
   }
   function $(id) { return document.getElementById(id); }
 
+  // The profile is served at /schools/<slug> (api/school-page.mjs) and, for
+  // older links, at /school?id=<slug>. Read the id from either form.
   function getIdFromUrl() {
     const params = new URLSearchParams(location.search);
-    return (params.get("id") || "").trim();
+    const fromQuery = (params.get("id") || "").trim();
+    if (fromQuery) return fromQuery;
+    const match = location.pathname.match(/^\/schools\/([a-z0-9-]+)\/?$/i);
+    return match ? decodeURIComponent(match[1]) : "";
   }
 
   function showNotFound(reason) {

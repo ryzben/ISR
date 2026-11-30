@@ -32,6 +32,19 @@ A directory and review platform for Islamic schools across the United States. He
 
 ---
 
+## Work done — 30 November 2026: full profile at /schools/<slug>
+
+`/schools/<slug>` (the page people land on from search and the directory) was a short listing; ratings, reviews, Write a review, Save, Compare and similar schools were only on `/school?id=…`.
+
+- `api/school-page.mjs` now serves the full profile (`school.html`) at `/schools/<slug>`, with the title, description, canonical, robots, social tags (cover photo as `og:image`) and JSON-LD filled in on the server
+- `school.html` is read from the function's own files (`includeFiles` in `vercel.json`), not fetched over HTTP. If it can't be read, the plain listing is served so the URL never breaks. The `X-School-Page` response header says which one was served (`profile` or `listing`)
+- The plain listing is kept inside `<noscript>` for visitors and crawlers without JavaScript
+- Robots keeps the 60-word rule: thin listings stay `noindex` and out of the sitemap
+- Fix: on pages under `/schools/`, `/states/` and `/cities/`, the "Skip to content" link went to the homepage (`<base href="/">` turned `#main` into `/#main`). Fragment links now stay on the page
+- `/school?id=<slug>` still works and points its canonical at `/schools/<slug>`
+
+---
+
 ## Work done — 24 November 2026: school photo gallery
 
 Schools can now have up to 3 photos (submissions already allowed 3, but only the first was kept).
