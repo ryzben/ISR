@@ -180,6 +180,21 @@
     el.addEventListener("click", (e) => { e.preventDefault(); signOut(); })
   );
 
+  // ---------- Skip link ----------
+  // Handled in JS so it stays on this page even under <base href="/">, where
+  // href="#main" would otherwise resolve to the homepage (/#main).
+  const skipLink = header.previousElementSibling;
+  if (skipLink && skipLink.classList.contains("skip-link")) {
+    skipLink.addEventListener("click", (e) => {
+      const main = document.getElementById("main");
+      if (!main) return;
+      e.preventDefault();
+      if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+      main.scrollIntoView();
+    });
+  }
+
   // ---------- Active nav highlighting ----------
   let page = (location.pathname.split("/").pop() || "index").toLowerCase().replace(/\.html$/, "");
   header.querySelectorAll(".nav-primary a, .mobile-nav > a").forEach((a) => {
@@ -239,5 +254,10 @@
   document.addEventListener("DOMContentLoaded", () => {
     const slot = document.getElementById("site-footer");
     if (slot) slot.outerHTML = FOOTER_HTML;
+
+    // One-time message left by the previous page (e.g. after submitting a review).
+    let flash = null;
+    try { flash = sessionStorage.getItem("isr_flash"); sessionStorage.removeItem("isr_flash"); } catch (e) {}
+    if (flash) toast(flash, "success");
   });
 })();

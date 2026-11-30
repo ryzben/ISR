@@ -255,7 +255,7 @@
 <body>
 
 <!-- ========== HEADER ========== -->
-<script src="assets/site-chrome.js?v=20261002"></script>
+<script src="assets/site-chrome.js?v=20261130"></script>
 
 <main id="main">
 
@@ -532,6 +532,18 @@
   // Redirect if no school_id
   if (!schoolId) { location.replace('directory'); return; }
 
+  // Where to go after submitting: ?next= when it is a path on this site
+  // (starts with a single "/"), otherwise the school's page.
+  const schoolPath = `/schools/${encodeURIComponent(schoolId)}`;
+  const returnTo = (() => {
+    const next = params.get('next') || '';
+    if (!next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return schoolPath;
+    try {
+      const url = new URL(next, location.origin);
+      return url.origin === location.origin ? url.pathname + url.search + url.hash : schoolPath;
+    } catch { return schoolPath; }
+  })();
+
   // Update heading and breadcrumb with school name
   const decoded = decodeURIComponent(schoolName);
   document.title = `Write a review — ${decoded} — Islamic School Review`;
@@ -628,7 +640,9 @@
     }
 
     if (res.ok) {
-      location.href = `confirmation?action=review&school=${encodeURIComponent(schoolId)}`;
+      // Reviews are moderated, so say so on the page they return to (shown by site-chrome.js).
+      try { sessionStorage.setItem('isr_flash', 'Thank you! Your review was submitted and will appear once it has been approved.'); } catch {}
+      location.href = returnTo;
     } else {
       const err = await res.json().catch(() => ({}));
       ISR.toast('Failed to submit: ' + (err.message || err.details || 'Please try again.'), 'error');

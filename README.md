@@ -42,6 +42,9 @@ A directory and review platform for Islamic schools across the United States. He
 - Robots keeps the 60-word rule: thin listings stay `noindex` and out of the sitemap
 - Fix: on pages under `/schools/`, `/states/` and `/cities/`, the "Skip to content" link went to the homepage (`<base href="/">` turned `#main` into `/#main`). Fragment links now stay on the page
 - `/school?id=<slug>` still works and points its canonical at `/schools/<slug>`
+- The "Skip to content" link is now handled in `assets/site-chrome.js` (focuses and scrolls to `#main`), so it works on every page with or without `<base>`. `site-chrome.js?v=` bumped to `20261130`
+- Write a review returns to the page the visitor came from: the profile passes `next=<current path>`; after submitting, `write-review` goes to `next` if it is a path on this site, otherwise `/schools/<id>`, with a "will appear once approved" message (it used to go to `/confirmation`)
+- The "Open interactive profile" button was removed from the plain listing (now only the `<noscript>` / fallback copy)
 
 ---
 

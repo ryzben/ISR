@@ -102,7 +102,7 @@ const LISTING_CSS = `    .seo-content { max-width: 960px; margin: 0 auto; }
 const FRAGMENT_LINK_FIX = `<script>
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a) return;
+    if (!a || e.defaultPrevented) return; // e.g. the skip link, handled in site-chrome.js
     var id = a.getAttribute("href").slice(1);
     e.preventDefault();
     if (!id) return;
@@ -153,7 +153,7 @@ ${LISTING_CSS}
   ${FRAGMENT_LINK_FIX}
 </head>
 <body>
-<script src="/assets/site-chrome.js?v=20261002"></script>
+<script src="/assets/site-chrome.js?v=20261130"></script>
 <main id="main">
   <section class="section section--alt"><div class="container seo-content">
     ${content}
@@ -218,7 +218,6 @@ export function renderSchoolPage(school) {
     : "";
   const actions = [
     school.city && school.state ? `<a class="btn btn--ghost" href="/cities/${escapeHtml(String(school.state).toUpperCase())}/${schoolSlug(school.city)}">More schools in ${escapeHtml(school.city)}</a>` : "",
-    `<a class="btn btn--ghost" href="/school?id=${encodeURIComponent(school.id)}">Open interactive profile</a>`,
     `<a class="btn btn--primary" href="/claim?school_id=${encodeURIComponent(school.id)}&amp;school_name=${encodeURIComponent(school.name)}">Request a listing claim</a>`,
   ].filter(Boolean).join("\n      ");
   const content = `<div class="breadcrumbs"><a href="/">Home</a> · <a href="/directory">Directory</a>${school.state ? ` · <a href="/states/${escapeHtml(String(school.state).toUpperCase())}">${escapeHtml(STATE_NAMES[school.state] || school.state)}</a>` : ""}  ${school.city && school.state ? ` · <a href="/cities/${escapeHtml(String(school.state).toUpperCase())}/${schoolSlug(school.city)}">${escapeHtml(school.city)}</a>` : ""}</div>

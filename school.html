@@ -294,7 +294,7 @@
 </head>
 <body>
 
-<script src="assets/site-chrome.js?v=20261002"></script>
+<script src="assets/site-chrome.js?v=20261130"></script>
 
 <main id="main">
 
@@ -722,7 +722,7 @@
     }
     // ---- WRITE A REVIEW LINK ----
     const reviewLink = $("schoolReviewLink");
-    if (reviewLink) reviewLink.href = `write-review?school_id=${encodeURIComponent(s.id)}&school_name=${encodeURIComponent(s.name)}`;
+    if (reviewLink) reviewLink.href = `write-review?school_id=${encodeURIComponent(s.id)}&school_name=${encodeURIComponent(s.name)}&next=${encodeURIComponent(location.pathname + location.search)}`;
 
 
     // ---- ABOUT + FACTS ----
@@ -877,7 +877,8 @@
     const list    = $("reviewsList");
     const summary = $("reviewsSummary");
     const btn     = $("writeReviewBtn");
-    const writeUrl = `write-review?school_id=${encodeURIComponent(schoolId)}&school_name=${encodeURIComponent(schoolName)}`;
+    // next = the page the visitor is on (/schools/<id> or /school?id=<id>), so they return there after submitting.
+    const writeUrl = `write-review?school_id=${encodeURIComponent(schoolId)}&school_name=${encodeURIComponent(schoolName)}&next=${encodeURIComponent(location.pathname + location.search)}`;
     if (btn) btn.href = writeUrl;
 
     try {
