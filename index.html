@@ -50,14 +50,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261208b" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261208c" />
   <style>
     /* =========================================================
        HOME — editorial search hero
        ========================================================= */
     .hero {
       position: relative;
-      padding: 64px 48px;
+      padding: 40px 48px 32px;
       background: var(--bg);
     }
     .hero__inner {
@@ -244,14 +244,14 @@
     }
     /* ----- TRUST STATS BAND ----- */
     .trust-band {
-      padding: 72px 0 80px;
+      padding: 40px 0 80px;
       background: var(--surface);
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
     .trust-band__eyebrow {
       text-align: center;
-      margin-bottom: 32px;
+      margin-bottom: 24px;
       color: var(--muted);
       font-size: 0.82rem;
       letter-spacing: 0.18em;
@@ -266,7 +266,7 @@
       margin: 0 auto;
     }
     .trust-stat {
-      padding: 32px 28px;
+      padding: 20px 24px;
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: var(--r-lg);
@@ -280,30 +280,30 @@
       border-color: var(--line-strong);
     }
     .trust-stat__icon {
-      width: 44px; height: 44px;
+      width: 36px; height: 36px;
       border-radius: 12px;
       background: var(--primary-soft);
       color: var(--primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
     .trust-stat__icon svg { width: 22px; height: 22px; }
     .trust-stat__num {
       font-family: var(--font-serif);
-      font-size: clamp(2.8rem, 5.5vw, 4rem);
+      font-size: clamp(2.8rem, 5.5vw, 3.25rem);
       font-weight: 700;
       color: var(--primary);
-      line-height: 0.95;
+      line-height: 1;
       letter-spacing: -0.02em;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .trust-stat__label {
       font-size: 1.08rem;
       font-weight: 700;
       color: var(--ink);
-      margin-bottom: 6px;
+      margin-bottom: 2px;
     }
     .trust-stat__sub {
       font-size: 0.9rem;
@@ -830,7 +830,7 @@
 
     /* ----- MOBILE ----- */
     @media (max-width: 1100px) {
-      .hero { padding: 48px 32px; }
+      .hero { padding: 40px 32px 32px; }
       .hero__inner { column-gap: 32px; }
       .hero h1 { margin-bottom: 10px; font-size: 40px; line-height: 1.04; }
       .hero p.lede { margin-bottom: 10px; font-size: 18px; }
@@ -838,9 +838,9 @@
       .hero-search__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero-search__submit { grid-column: 1 / -1; }
       .hero-search__field { padding: 0; }
-      .trust-band { padding: 56px 0 64px; }
+      .trust-band { padding: 40px 0 64px; }
       .trust-grid { grid-template-columns: 1fr; gap: 16px; }
-      .trust-stat { padding: 24px 20px; }
+      .trust-stat { padding: 20px 24px; }
       .audience-grid { grid-template-columns: repeat(2, 1fr); }
       .school-grid, .blog-grid, .review-strip { grid-template-columns: 1fr 1fr; }
       .utility-grid { grid-template-columns: 1fr; }
@@ -849,7 +849,7 @@
       .section { padding: 80px 0; }
     }
     @media (max-width: 767px) {
-      .hero { padding: 40px 20px; }
+      .hero { padding: 40px 20px 32px; }
       .hero__inner {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
