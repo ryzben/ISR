@@ -406,6 +406,8 @@
     .school-card__photo-img.is-logo { object-fit: contain; padding: 16px; box-sizing: border-box; background: #fff; }
     .school-card__photo:has(.is-logo)::before, .school-card__photo:has(.is-logo)::after { display: none; }
     .school-card:hover .school-card__photo-img.is-logo { transform: none; }
+    .school-card__photo:has(.is-logo) { border-bottom: 1px solid var(--line); }
+    .school-card__photo:has(.is-logo) .school-card__photo-caption { color: var(--muted); text-shadow: none; }
     .school-card__photo-initials {
       position: absolute;
       inset: 0;
@@ -1036,6 +1038,10 @@
       <a href="schools/universal-academy-of-florida" class="school-card" data-school-card="universal-academy-of-florida">
         <div class="school-card__photo">
           <div class="school-card__photo-initials" aria-hidden="true">UA</div>
+          <!-- School logo from its own website; if it fails to load, the initials above show instead. -->
+          <img class="school-card__photo-img is-logo"
+               src="https://bbk12e1-cdn.myschoolcdn.com/ftpimages/2113/logo/Universal%20Academy%20of%20Florida%20-%20for%20web-01-01%20(1).jpg"
+               alt="Universal Academy of Florida logo" loading="lazy" onerror="this.remove()" />
           <span class="school-card__badge" data-school-status="universal-academy-of-florida">Unclaimed</span>
           <span class="school-card__photo-caption" data-school-grades="universal-academy-of-florida"></span>
         </div>
@@ -1066,6 +1072,10 @@
       <a href="schools/ibn-seena-academy" class="school-card" data-school-card="ibn-seena-academy">
         <div class="school-card__photo">
           <div class="school-card__photo-initials" aria-hidden="true">IS</div>
+          <!-- School logo from its own website; if it fails to load, the initials above show instead. -->
+          <img class="school-card__photo-img is-logo"
+               src="https://www.isacademy.net/images/logo-wide.png"
+               alt="Ibn Seena Academy logo" loading="lazy" onerror="this.remove()" />
           <span class="school-card__badge" data-school-status="ibn-seena-academy">Unclaimed</span>
           <span class="school-card__photo-caption" data-school-grades="ibn-seena-academy"></span>
         </div>
