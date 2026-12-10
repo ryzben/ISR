@@ -112,14 +112,16 @@
       <div class="footer-col">
         <h2 class="footer-heading">For Schools</h2>
         <ul>
-          <li><a href="/add-school">List Your School</a></li>
-          <li><a href="/claim">Claim your school</a></li>
+          <li><a href="/add-school?mode=add">Add a school</a></li>
+          <li><a href="/claim">Claim a listing</a></li>
+          <li><a href="/contact?topic=A%20specific%20school">Suggest a correction</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h2 class="footer-heading">Resources</h2>
         <ul>
           <li><a href="blog">Guides &amp; stories</a></li>
+          <li><a href="/islamic-school-visit-checklist.pdf">Islamic school visit checklist</a></li>
           <li><a href="write-review">Write a review</a></li>
           <li><a href="jobs">For educators</a></li>
         </ul>
@@ -135,7 +137,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 IslamicSchoolReview.com — All rights reserved.</span>
+      <span>© 2026 IslamicSchoolReview.com — All rights reserved. Islamic School Review is operated by RFALA LLC.</span>
       <span class="footer-bottom__links">
         <a href="privacy">Privacy</a>
         <a href="terms">Terms</a>
@@ -159,21 +161,21 @@
     authSlot.innerHTML = `
       <a href="account" class="nav-link">Hi, ${name}</a>
       <a href="#" class="nav-link" data-signout>Sign Out</a>
-      <a href="/add-school" class="nav-link">List Your School</a>
+      <a href="/#for-schools" class="nav-link">Add or claim a school</a>
       <a href="/directory" class="btn btn--cta btn--sm">Find a School</a>`;
     mobileAuthSlot.innerHTML = `
       <a href="account" class="btn btn--ghost btn--sm">My account</a>
       <a href="#" class="nav-link" data-signout>Sign Out</a>
-      <a href="/add-school" class="nav-link">List Your School</a>
+      <a href="/#for-schools" class="nav-link">Add or claim a school</a>
       <a href="/directory" class="btn btn--cta btn--sm">Find a School</a>`;
   } else {
     authSlot.innerHTML = `
       <a href="signin" class="nav-link">Sign In</a>
-      <a href="/add-school" class="nav-link">List Your School</a>
+      <a href="/#for-schools" class="nav-link">Add or claim a school</a>
       <a href="/directory" class="btn btn--cta btn--sm">Find a School</a>`;
     mobileAuthSlot.innerHTML = `
       <a href="signin" class="btn btn--ghost btn--sm">Sign In</a>
-      <a href="/add-school" class="nav-link">List Your School</a>
+      <a href="/#for-schools" class="nav-link">Add or claim a school</a>
       <a href="/directory" class="btn btn--cta btn--sm">Find a School</a>`;
   }
   header.querySelectorAll("[data-signout]").forEach((el) =>

@@ -46,6 +46,31 @@ export async function fetchSchool(slug, host) {
   );
 }
 
+// Approved review ratings: [{school_id, rating}], or null if they couldn't be
+// loaded. Reviews are extra detail, so a failure never fails the page; callers
+// treat null as "unknown" and never turn it into "No published reviews yet".
+export async function fetchApprovedRatings() {
+  try {
+    return await getJson(`${SUPABASE_URL}/rest/v1/reviews?select=school_id,rating&status=eq.approved`, supabaseHeaders);
+  } catch (err) {
+    console.error("Could not load review ratings:", err);
+    return null;
+  }
+}
+
+// One school's approved reviews, newest first, or null if they couldn't be loaded.
+export async function fetchSchoolReviews(schoolId) {
+  try {
+    return await getJson(
+      `${SUPABASE_URL}/rest/v1/reviews?school_id=eq.${encodeURIComponent(schoolId)}&status=eq.approved&order=created_at.desc`,
+      supabaseHeaders,
+    );
+  } catch (err) {
+    console.error(`Could not load reviews for "${schoolId}":`, err);
+    return null;
+  }
+}
+
 export async function fetchAllSchools(host) {
   return withFallback(
     async () => (await getJson(`${SUPABASE_URL}/rest/v1/schools?select=*&order=name.asc`, supabaseHeaders))

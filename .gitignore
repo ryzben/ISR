@@ -5,3 +5,6 @@ Thumbs.db
 
 .vercel
 /supabase-launch-run-this.sql
+
+# Private working notes: never commit (public repo)
+/CLAUDE.md

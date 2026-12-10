@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261002" />
+  <link rel="stylesheet" href="assets/styles.css?v=bd30c8631e" />
   <style>
     /* Beta notice strip */
     .beta-strip {
@@ -496,29 +496,27 @@
 <body>
 
 <!-- ========== HEADER ========== -->
-<script src="assets/site-chrome.js?v=20261130"></script>
+<script src="assets/site-chrome.js?v=878385bf7f"></script>
 
 <main id="main">
 
 <!-- ========== PAGE HEADER ========== -->
 <section class="page-header">
   <div class="container">
-    <div class="breadcrumbs"><a href="index">Home</a> · <span>Directory</span> · <span id="crumbScope">All states</span></div>
+    <div class="breadcrumbs"><a href="index">Home</a> · <span>Directory</span> · <span id="crumbScope"><!--ssr:crumbScope-->All states<!--/ssr:crumbScope--></span></div>
     <h1>Islamic schools across the U.S.</h1>
-    <!-- GENERATED DIRECTORY INTRO:START --><p>Browse Islamic schools across <span data-dir-state-count>11</span> U.S. <span data-dir-state-word>states</span>. Filter by state, city, and grade level to find the right fit for your family.</p><!-- GENERATED DIRECTORY INTRO:END -->
+    <p data-count-line>Browse Islamic schools across <span data-dir-state-count><!--ssr:stateCount--><!--/ssr:stateCount--></span> U.S. <span data-dir-state-word><!--ssr:stateWord-->states<!--/ssr:stateWord--></span>. Filter by state, city, and grade level to find the right fit for your family.</p>
 
-    <form id="dirSearch" class="dir-search-bar" autocomplete="off">
+    <form id="dirSearch" class="dir-search-bar" action="directory" method="get" autocomplete="off">
       <div class="search-input-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input id="searchInput" type="text" class="search-input" placeholder="Search by name, city or zip…" aria-label="Search schools" />
+        <input id="searchInput" name="q" type="text" class="search-input" placeholder="Search by name, city or zip…" aria-label="Search schools" />
       </div>
       <select class="select" name="state" aria-label="State">
-        <option value="">All states</option>
-        <!-- options injected by JS from data -->
+        <!--ssr:stateOptions--><option value="">All states</option><!--/ssr:stateOptions-->
       </select>
       <select class="select" name="city" aria-label="City">
-        <option value="">Any city</option>
-        <!-- options injected by JS from data -->
+        <!--ssr:cityOptions--><option value="">Any city</option><!--/ssr:cityOptions-->
       </select>
       <select class="select" name="grade" aria-label="Grade level">
         <option value="">Any grade</option>
@@ -528,11 +526,10 @@
       </select>
       <button type="submit" class="btn btn--primary">Update results</button>
     </form>
-    <!-- GENERATED STATE LINKS:START -->
-    <nav class="directory-state-links" aria-label="Browse schools by state">
+    <nav class="directory-state-links" id="browse-by-state" aria-label="Browse schools by state">
       <h2 class="directory-state-links__title">Browse by state</h2>
       <ul class="directory-state-links__list">
-        <li><a href="/states/CA">California (CA)</a></li>
+        <!--ssr:stateLinks--><li><a href="/states/CA">California (CA)</a></li>
         <li><a href="/states/FL">Florida (FL)</a></li>
         <li><a href="/states/GA">Georgia (GA)</a></li>
         <li><a href="/states/IA">Iowa (IA)</a></li>
@@ -542,10 +539,9 @@
         <li><a href="/states/NY">New York (NY)</a></li>
         <li><a href="/states/TX">Texas (TX)</a></li>
         <li><a href="/states/VA">Virginia (VA)</a></li>
-        <li><a href="/states/WY">Wyoming (WY)</a></li>
+        <li><a href="/states/WY">Wyoming (WY)</a></li><!--/ssr:stateLinks-->
       </ul>
     </nav>
-    <!-- GENERATED STATE LINKS:END -->
   </div>
 </section>
 
@@ -555,33 +551,19 @@
     <!-- Results area -->
     <div>
       <div class="results-header">
-        <div class="results-count" id="resultsCount" aria-live="polite">Loading schools…</div>
-        <select class="sort-select" id="sortSelect" aria-label="Sort">
-          <option value="default">Sort: Verified first</option>
-          <option value="name">Name (A–Z)</option>
+        <div class="results-count" id="resultsCount" aria-live="polite"><!--ssr:resultsCount--><!--/ssr:resultsCount--></div>
+        <select class="sort-select" id="sortSelect" name="sort" form="dirSearch" aria-label="Sort">
+          <!-- Default order is A–Z. If the verifiedBadge flag is turned on, label this "Sort: Verified first" and add back a "Name (A–Z)" option. -->
+          <option value="default">Sort: Name (A–Z)</option>
           <option value="state">State (A → Z)</option>
         </select>
       </div>
 
-      <!-- LIST VIEW — populated by inline module below -->
-      <div id="resultsTarget" class="result-list" aria-busy="true">
-        <!-- Skeleton shown until data resolves -->
-        <div class="skel-list" id="resultsSkeleton">
-          <div class="skel"><div class="skel__media"></div><div class="skel__body"><div class="skel__line skel__line--lg"></div><div class="skel__line skel__line--md"></div><div class="skel__line skel__line--sm"></div><div class="skel__line skel__line--sm"></div></div></div>
-          <div class="skel"><div class="skel__media"></div><div class="skel__body"><div class="skel__line skel__line--lg"></div><div class="skel__line skel__line--md"></div><div class="skel__line skel__line--sm"></div><div class="skel__line skel__line--sm"></div></div></div>
-          <div class="skel"><div class="skel__media"></div><div class="skel__body"><div class="skel__line skel__line--lg"></div><div class="skel__line skel__line--md"></div><div class="skel__line skel__line--sm"></div><div class="skel__line skel__line--sm"></div></div></div>
-        </div>
-      </div>
-
-      <!-- Static fallback for crawlers and visitors without JavaScript — the
-           list above is rendered live from Supabase, but this guarantees
-           real content (not just "Loading schools…") in the raw HTML response. -->
-      <noscript>
-  <div class="noscript-dir">
-    <p>Enable JavaScript to load current school listings and use directory filters.</p>
-    <p><a href="contact">Contact us</a> if you need help accessing the directory.</p>
-  </div>
-</noscript>
+      <!-- Results: rendered on the server (api/directory-page.mjs) in one of
+           three states: listings, "No matching schools", or "We couldn't load
+           the school list". The browser re-renders when filters change. -->
+      <div id="resultsTarget" class="result-list"><!--ssr:results--><!--/ssr:results--></div>
+      <script type="application/json" id="directoryData">null</script>
     </div>
   </div>
 </div>
@@ -598,172 +580,53 @@
   <button type="button" class="btn btn--ghost btn--sm" onclick="clearCompare()">Clear</button>
 </div>
 
-<script src="assets/main.js?v=20261002"></script>
-<script src="assets/favorites.js?v=20261002"></script>
+<script src="assets/main.js?v=f3978bfb40"></script>
+<script src="assets/favorites.js?v=75d3cc782a"></script>
 
-<!-- ========== DIRECTORY RENDER MODULE ========== -->
+<!-- ========== DIRECTORY MODULE ==========
+     The server already rendered the list for this URL. This script uses the
+     same data (embedded in #directoryData) and the same code
+     (assets/school-core.js) to re-render when filters change, without
+     another request. If the server couldn't load the data, it tries once. -->
 <script type="module">
-  import {
-    getSchools,
-    uniqueStates,
-    uniqueCities,
-    filterSchools,
-    sortDefault,
-    schoolInitials,
-    schoolPagePath,
-    schoolStatus,
-  } from "./assets/schools-data.js?v=20261002";
-  import "./assets/us-states.js?v=20261209";
+  import { getSchools, getReviewRatings } from "./assets/schools-data.js?v=dec9593ff9";
 
-  // ---- DOM refs ----
-  const form          = document.getElementById("dirSearch");
-  const target        = document.getElementById("resultsTarget");
-  const countEl       = document.getElementById("resultsCount");
-  const sortSelect    = document.getElementById("sortSelect");
-  const stateSel      = form.querySelector('[name="state"]');
-  const citySel       = form.querySelector('[name="city"]');
-  const gradeSel      = form.querySelector('[name="grade"]');
+  const CORE = globalThis.ISR_CORE;
+  const form       = document.getElementById("dirSearch");
+  const target     = document.getElementById("resultsTarget");
+  const countEl    = document.getElementById("resultsCount");
+  const sortSelect = document.getElementById("sortSelect");
+  const stateSel   = form.querySelector('[name="state"]');
+  const citySel    = form.querySelector('[name="city"]');
+  const gradeSel   = form.querySelector('[name="grade"]');
+  const searchInput = document.getElementById("searchInput");
 
-  // Free-text query is no longer typed in the directory UI, but the page still
-  // honors `?q=…` URL params from the homepage hero. We keep this value in
-  // module scope and let readUrl() seed it once at boot.
-  let currentQ = "";
+  let schools = [];
+  let ratings = null; // null = reviews unknown (cards then show no review line)
 
-  // All 50 states + DC: the shared list in assets/us-states.js.
-  const US_STATES = globalThis.ISR_US_STATES;
-  const STATE_NAMES = US_STATES.names;
-
-  // ---- State helpers ----
-  function escapeHtml(s) {
-    return String(s ?? "").replace(/[&<>"']/g, (c) => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;",
-    })[c]);
+  function readForm() {
+    return {
+      q:     searchInput.value.trim(),
+      state: stateSel.value || "",
+      city:  citySel.value  || "",
+      grade: gradeSel.value || "",
+    };
   }
 
-  // Stable color from school name so cards without a photo still differ.
-  function gradientFor(name) {
-    let h = 0;
-    for (const ch of String(name || "")) h = (h * 31 + ch.charCodeAt(0)) & 0xffffffff;
-    const palettes = [
-      ["#0F5132", "#1d7a4e"],
-      ["#B8823A", "#d29c51"],
-      ["#1f3b54", "#3d6793"],
-      ["#6B4E2E", "#8a6a44"],
-      ["#3e5e48", "#5a8666"],
-      ["#5c2e2e", "#894848"],
-      ["#2d5f3a", "#4a8a5c"],
-      ["#3a2d5f", "#5c4a8a"],
-      ["#1d5f55", "#2d8a7c"],
-      ["#5a6b35", "#8a9f51"],
-    ];
-    const [a, b] = palettes[Math.abs(h) % palettes.length];
-    return `linear-gradient(135deg, ${a} 0%, ${b} 100%)`;
+  function writeUrl(c) {
+    const qs = CORE.criteriaQuery(c);
+    const sort = sortSelect.value === "state" ? (qs ? "&" : "?") + "sort=state" : "";
+    history.replaceState(null, "", qs || sort ? qs + sort : location.pathname);
   }
 
-  function cardHTML(s) {
-    // Gradient sits under the photo so a dead URL still shows a colored tile.
-    // Cover = photos[0] when set (see migration 06); photo_url mirrors it.
-    const coverIsLogo = Array.isArray(s.photos) && s.photos[0]?.logo === true && s.photos[0]?.url === s.photo_url;
-    const photo = s.photo_url
-      ? (coverIsLogo
-          ? `style="background-image:url('${escapeHtml(s.photo_url)}');" data-photo="${escapeHtml(s.photo_url)}"`
-          : `style="background-image:url('${escapeHtml(s.photo_url)}'), ${gradientFor(s.name)};" data-photo="${escapeHtml(s.photo_url)}"`)
-      : `style="background:${gradientFor(s.name)};"`;
-    const photoCls = s.photo_url
-      ? `result__media result__media--photo${coverIsLogo ? " result__media--logo" : ""}`
-      : "result__media";
-    const verifiedBadge = s.verified
-      ? `<span class="badge badge--accent result__badge-top badge--verified">Verified</span>`
-      : "";
-    const cityLine = [s.city, s.state].filter(Boolean).join(", ");
-    const grades = s.grades ? ` · ${escapeHtml(s.grades)}` : "";
-    const websiteLine = s.website
-      ? ` · <span style="text-decoration:underline;">${escapeHtml(s.website.replace(/^https?:\/\//,""))}</span>`
-      : "";
-    const tuition = s.tuition_range
-      ? `<strong>${escapeHtml(s.tuition_range)}</strong><span class="small muted">Annual tuition</span>`
-      : `<strong>Contact</strong><span class="small muted">For tuition</span>`;
-    const desc = s.description ? escapeHtml(s.description) : "";
-
-    const ratings = _reviewsBySchool[s.id] || [];
-    const ratingHTML = ratings.length
-      ? (() => {
-          const avg = ratings.reduce((sum, r) => sum + r, 0) / ratings.length;
-          return `<span class="rating"><span class="rating__star">★</span> ${avg.toFixed(1)} <span class="rating__count">(${ratings.length} review${ratings.length === 1 ? "" : "s"})</span></span>`;
-        })()
-      : `<span class="rating"><span class="rating__count">Be the first to review</span></span>`;
-
-    const ICON_PIN = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
-    const ICON_HEART = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
-
-    return `
-      <a href="${schoolPagePath(s.id)}" class="result"
-         data-city="${escapeHtml(s.city || "")}" data-state="${escapeHtml(s.state || "")}">
-        <div class="${photoCls}" ${photo}>
-          <span>${schoolInitials(s.name)}</span>
-          ${verifiedBadge}
-          <button type="button" class="result__fav" data-fav="${escapeHtml(s.id)}" aria-pressed="false"
-            aria-label="Save ${escapeHtml(s.name)} to your account">${ICON_HEART}</button>
-        </div>
-        <div class="result__body">
-          <h3 class="result__title">${escapeHtml(s.name)}</h3>
-          <div class="result__loc">${ICON_PIN} ${escapeHtml(cityLine)}${grades}${websiteLine}</div>
-          <div class="result__rating-row">
-            ${ratingHTML}
-            <span class="small muted">${schoolStatus(s)}</span>
-          </div>
-          <p class="result__snippet">${desc}</p>
-        </div>
-        <div class="result__side">
-          <div class="result__tuition">${tuition}</div>
-          <div class="result__actions">
-            <span class="btn btn--primary btn--sm">View school</span>
-            <button type="button" class="btn btn--ghost btn--sm compare-btn" data-id="${escapeHtml(s.id)}" data-name="${escapeHtml(s.name)}"
-              onclick="event.preventDefault(); event.stopPropagation(); toggleCompare(this);">+ Compare</button>
-          </div>
-        </div>
-      </a>
-    `;
+  function rebuildCityOptions(stateCode, keep) {
+    const cities = CORE.uniqueCities(schools, stateCode || undefined);
+    citySel.innerHTML = '<option value="">Any city</option>' +
+      cities.map((c) => `<option value="${CORE.esc(c)}">${CORE.esc(c)}</option>`).join("");
+    if (keep && cities.includes(keep)) citySel.value = keep;
   }
 
-  function applySort(list, mode) {
-    if (mode === "name") return [...list].sort((a, b) => a.name.localeCompare(b.name));
-    if (mode === "state") return [...list].sort((a, b) =>
-      (a.state || "").localeCompare(b.state || "") || a.name.localeCompare(b.name)
-    );
-    return sortDefault(list); // verified-first then alpha
-  }
-
-  function renderCount(filtered, total, criteria) {
-    const n = filtered.length;
-    if (n === 0) {
-      countEl.textContent = "No matches";
-      return;
-    }
-    const parts = [];
-    if (criteria.state) parts.push(STATE_NAMES[criteria.state] || criteria.state);
-    if (criteria.city)  parts.push(criteria.city);
-    if (criteria.grade) parts.push(criteria.grade.charAt(0).toUpperCase() + criteria.grade.slice(1));
-    if (criteria.q)     parts.push(`matching "${criteria.q}"`);
-    const where = parts.length ? ` <span>${escapeHtml(parts.join(" · "))}</span>` : ` <span>across the U.S.</span>`;
-    countEl.innerHTML = `${n} school${n === 1 ? "" : "s"}${where}`;
-  }
-
-  function renderList(schools, criteria) {
-    target.removeAttribute("aria-busy");
-    if (!schools.length) {
-      target.innerHTML = `
-        <div class="empty-state">
-          <h3>No schools match those filters</h3>
-          <p>Try removing a filter, picking a different city, or clearing your search.</p>
-          <button type="button" class="btn btn--ghost btn--sm" id="clearFilters">Clear filters</button>
-        </div>`;
-      const btn = document.getElementById("clearFilters");
-      if (btn) btn.addEventListener("click", () => clearFilters());
-      return;
-    }
-    target.classList.add("result-list");
-    target.innerHTML = schools.map(cardHTML).join("");
+  function probePhotos() {
     // If a photo fails to load, drop back to the initials-on-gradient tile.
     target.querySelectorAll(".result__media--photo[data-photo]").forEach((el) => {
       const probe = new Image();
@@ -772,228 +635,86 @@
     });
   }
 
-  function renderError(err) {
-    target.removeAttribute("aria-busy");
-    target.classList.remove("result-list");
-    target.innerHTML = `
-      <div class="error-state">
-        <h3>Couldn't load schools</h3>
-        <p>${escapeHtml(err && err.message || "Unknown error")}</p>
-        <p>Try refreshing the page. If the problem persists, please <a href="contact">let us know</a>.</p>
-      </div>`;
-    countEl.textContent = "—";
-  }
-
-  // ---- Form ↔ URL state ----
-  const searchInput = document.getElementById('searchInput');
-
-  function readForm() {
-    return {
-      q:     (searchInput ? searchInput.value.trim() : currentQ),
-      state: stateSel.value || "",
-      city:  citySel.value  || "",
-      grade: gradeSel.value || "",
-    };
-  }
-
-  // Homepage hero sends `grade` values like "High school", "Elementary",
-  // "Any grade". Normalize them to the keys our filter understands.
-  function normalizeGrade(g) {
-    const v = (g || "").trim().toLowerCase();
-    if (!v || v === "any grade" || v === "any" || v === "all") return "";
-    if (v.includes("high"))   return "high";
-    if (v.includes("middle")) return "middle";
-    if (v.includes("element") || v.includes("preschool") || v === "k") return "elementary";
-    return v; // already a key
-  }
-
-  function readUrl() {
-    const p = new URLSearchParams(location.search);
-    const c = {
-      q:     (p.get("q")     || "").trim(),
-      state: (p.get("state") || "").trim().toUpperCase(),
-      city:  (p.get("city")  || "").trim(),
-      grade: normalizeGrade(p.get("grade")),
-    };
-    // Map full state names or slugs to codes ("Florida" / "new-york" → "FL" / "NY").
-    if (c.state) c.state = US_STATES.code(c.state) || c.state;
-    // Homepage hero passes a free-text q — try to pull a state out of it: any
-    // full state name ("Cambridge massachusetts"), a code after a comma at the
-    // end ("Cambridge, MA", "jacksonville, fl"), or an upper-case code on its
-    // own ("TX"). A bare lower-case code is not matched, since "in", "or",
-    // "me" and "hi" are ordinary words.
-    let stateText = "";
-    let stateAtEnd = false; // a code is only stripped from the end of q
-    if (c.q && !c.state) {
-      const byLength = US_STATES.list.slice().sort((a, b) => b.name.length - a.name.length);
-      const named = byLength.find((s) => new RegExp(`\\b${s.name}\\b`, "i").test(c.q));
-      const coded = c.q.match(/,\s*([A-Za-z]{2})\s*$/) || c.q.match(/^\s*([A-Z]{2})\s*$/);
-      if (named) {
-        c.state = named.code;
-        stateText = named.name;
-      } else if (coded && US_STATES.isCode(coded[1].toUpperCase())) {
-        c.state = coded[1].toUpperCase();
-        stateText = coded[1];
-        stateAtEnd = true;
-      }
-    }
-    // Free-text q sometimes contains a city we recognize ("Jacksonville, FL").
-    // If we haven't been given an explicit city, try to extract one.
-    if (c.q && !c.city) {
-      const lower = c.q.toLowerCase();
-      const cityMatch = (window.__ISR_KNOWN_CITIES__ || []).find((c2) =>
-        lower.includes(c2.toLowerCase())
-      );
-      if (cityMatch) c.city = cityMatch;
-    }
-    // Strip any extracted city/state out of q so "Jacksonville, FL" doesn't
-    // also run as a text search (no school data contains that exact string).
-    if (c.city) {
-      c.q = c.q.replace(new RegExp(c.city + '[\\s,]*', 'i'), '').trim();
-    }
-    if (stateText) {
-      const pattern = stateAtEnd ? `,?\\s*\\b${stateText}\\s*$` : `\\b${stateText}\\b[,\\s]*`;
-      c.q = c.q.replace(new RegExp(pattern, "i"), '').trim();
-    }
-    c.q = c.q.replace(/^[,\s]+|[,\s]+$/g, '').trim();
-    return c;
-  }
-
-  function writeUrl(c) {
-    const p = new URLSearchParams();
-    if (c.q)     p.set("q", c.q);
-    if (c.state) p.set("state", c.state);
-    if (c.city)  p.set("city", c.city);
-    if (c.grade) p.set("grade", c.grade);
-    const qs = p.toString();
-    const next = qs ? `?${qs}` : location.pathname;
-    history.replaceState(null, "", next);
-  }
-
-  // ---- Dropdown population ----
-  let _allSchools = [];
-  let _statesList = [];
-  let _reviewsBySchool = {};
-
-  const SUPABASE_URL = "https://vprltwjduekabkizlbkv.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwcmx0d2pkdWVrYWJraXpsYmt2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDE3MzEsImV4cCI6MjA5MzIxNzczMX0.oHNRX6q9jXbR8W3yULzWf1bstHVulYJOGghmthQazTA";
-
-  async function loadReviewAggregates() {
-    try {
-      let res = await fetch(`${SUPABASE_URL}/rest/v1/reviews?select=school_id,rating&status=eq.approved`, {
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-      });
-      if (!res.ok) {
-        // Fallback for a database that hasn't run migration 01 yet (no status column).
-        res = await fetch(`${SUPABASE_URL}/rest/v1/reviews?select=school_id,rating`, {
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-        });
-      }
-      const reviews = await res.json();
-      const byId = {};
-      reviews.forEach((r) => {
-        (byId[r.school_id] = byId[r.school_id] || []).push(r.rating);
-      });
-      _reviewsBySchool = byId;
-    } catch {
-      _reviewsBySchool = {};
-    }
-  }
-
-  async function populateStateDropdown() {
-    _statesList = await uniqueStates();
-    stateSel.innerHTML = `<option value="">All states</option>` +
-      _statesList.map((s) => `<option value="${s}">${STATE_NAMES[s] || s}</option>`).join("");
-    renderStateSummary();
-  }
-
-  // "Browse by state" links and the intro's state count, from live data on
-  // every load (like the dropdown), so a newly published state shows without
-  // a rebuild. Only the 50 states + DC have state pages, so only those are
-  // linked and counted. The copy baked into the HTML by
-  // scripts/generate-seo-pages.mjs is just the fallback for crawlers, no-JS
-  // visitors and a failed data load.
-  function renderStateSummary() {
-    const states = _statesList.filter((s) => US_STATES.isCode(s));
-    if (!states.length) return; // keep the baked fallback
-    const list = document.querySelector(".directory-state-links__list");
-    if (list) {
-      list.innerHTML = states
-        .map((s) => `<li><a href="/states/${encodeURIComponent(s)}">${escapeHtml(US_STATES.name(s))} (${escapeHtml(s)})</a></li>`)
-        .join("");
-    }
-    document.querySelectorAll("[data-dir-state-count]").forEach((el) => { el.textContent = String(states.length); });
-    document.querySelectorAll("[data-dir-state-word]").forEach((el) => { el.textContent = states.length === 1 ? "state" : "states"; });
-  }
-
-  async function rebuildCityOptions(stateCode, preserve) {
-    const cities = await uniqueCities(stateCode || undefined);
-    citySel.innerHTML = `<option value="">Any city</option>` +
-      cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-    if (preserve && cities.includes(preserve)) citySel.value = preserve;
-  }
-
-  // ---- Render orchestration ----
-  function refresh() {
+  function render() {
     const c = readForm();
     writeUrl(c);
     document.title = c.state
-      ? `Islamic schools in ${STATE_NAMES[c.state] || c.state} — Islamic School Review`
+      ? `Islamic schools in ${CORE.stateName(c.state)} — Islamic School Review`
       : "School Directory — Islamic School Review";
     document.getElementById("crumbScope").textContent = c.state
-      ? [STATE_NAMES[c.state] || c.state, c.city].filter(Boolean).join(" · ")
+      ? [CORE.stateName(c.state), c.city].filter(Boolean).join(" · ")
       : (c.city || "All states");
-    const filtered = filterSchools(_allSchools, c);
-    const sorted   = applySort(filtered, sortSelect.value);
-    renderCount(filtered, _allSchools.length, c);
-    renderList(sorted, c);
+    const list = CORE.sortBy(CORE.filter(schools, c), sortSelect.value);
+    countEl.innerHTML = CORE.directoryCount(list.length, c);
+    target.innerHTML = list.length
+      ? list.map((s) => CORE.directoryCard(s, ratings ? ratings[s.id] || [] : null)).join("")
+      : CORE.directoryEmpty(c, schools);
+    probePhotos();
+    // Hearts are hydrated by favorites.js (it watches for new cards); keep
+    // compare buttons in step with the tray.
+    if (typeof window.updateTray === "function") window.updateTray();
   }
 
   function clearFilters() {
-    currentQ = "";
-    if (searchInput) searchInput.value = "";
+    searchInput.value = "";
     stateSel.value = "";
-    rebuildCityOptions("", "").then(() => {
-      gradeSel.value = "";
-      refresh();
+    gradeSel.value = "";
+    rebuildCityOptions("", "");
+    render();
+  }
+
+  function wire() {
+    form.addEventListener("submit", (e) => { e.preventDefault(); render(); });
+    stateSel.addEventListener("change", () => { rebuildCityOptions(stateSel.value, ""); render(); });
+    citySel.addEventListener("change", render);
+    gradeSel.addEventListener("change", render);
+    sortSelect.addEventListener("change", render);
+    searchInput.addEventListener("input", render);
+    target.addEventListener("click", (e) => {
+      if (e.target.closest("[data-clear-filters]")) { e.preventDefault(); clearFilters(); }
     });
   }
 
-  // ---- Wire up events ----
-  form.addEventListener("submit", (e) => { e.preventDefault(); refresh(); });
-  stateSel.addEventListener("change", async () => {
-    await rebuildCityOptions(stateSel.value, "");
-    refresh();
-  });
-  citySel.addEventListener("change", refresh);
-  gradeSel.addEventListener("change", refresh);
-  sortSelect.addEventListener("change", refresh);
-  if (searchInput) searchInput.addEventListener("input", refresh);
-
   // ---- Boot ----
-  (async () => {
+  let embedded = null;
+  try { embedded = JSON.parse(document.getElementById("directoryData").textContent || "null"); } catch { embedded = null; }
+
+  if (embedded && Array.isArray(embedded.schools) && embedded.schools.length) {
+    // Server-rendered: the page is already correct for this URL. Just wire it up.
+    schools = embedded.schools;
+    ratings = embedded.ratings || null;
+    probePhotos();
+    wire();
+  } else {
+    // The server couldn't load the list (its error state is showing). Try once here.
+    target.setAttribute("aria-busy", "true");
     try {
-      _allSchools = await getSchools();
-      await loadReviewAggregates();
-      await populateStateDropdown();
-
-      // Seed the city catalog used by readUrl()'s free-text city sniffer.
-      window.__ISR_KNOWN_CITIES__ = await uniqueCities();
-
-      // Seed form from URL params (deep-link from homepage hero).
-      const initial = readUrl();
-      currentQ       = initial.q     || "";
-      if (searchInput && initial.q) searchInput.value = initial.q;
-      stateSel.value = initial.state || "";
-      gradeSel.value = initial.grade || "";
-      // City list depends on selected state, so populate it last.
-      await rebuildCityOptions(initial.state, initial.city);
-      refresh();
+      schools = await getSchools();
+      if (!schools.length) throw new Error("No schools returned");
+      ratings = await getReviewRatings();
+      const c = CORE.parseCriteria((k) => new URLSearchParams(location.search).get(k), CORE.uniqueCities(schools));
+      const states = [...new Set(schools.map((s) => s.state).filter(Boolean))].sort();
+      stateSel.innerHTML = '<option value="">All states</option>' +
+        states.map((s) => `<option value="${CORE.esc(s)}">${CORE.esc(CORE.stateName(s) || s)}</option>`).join("");
+      stateSel.value = c.state || "";
+      gradeSel.value = c.grade || "";
+      searchInput.value = c.q || "";
+      rebuildCityOptions(c.state, c.city);
+      const links = document.querySelector(".directory-state-links__list");
+      if (links) links.innerHTML = CORE.stateLinksList(schools);
+      const st = CORE.stats(schools);
+      document.querySelectorAll("[data-dir-state-count]").forEach((el) => { el.textContent = String(st.stateCount); });
+      document.querySelectorAll("[data-dir-state-word]").forEach((el) => { el.textContent = st.stateCount === 1 ? "state" : "states"; });
+      document.querySelectorAll("[data-count-line]").forEach((el) => { el.hidden = false; });
+      render();
+      wire();
     } catch (err) {
-      console.error("Directory failed to load schools:", err);
-      renderError(err);
+      console.error("Directory could not load schools:", err);
+      // Keep the server's "We couldn't load the school list" state (retry + browse by state).
+    } finally {
+      target.removeAttribute("aria-busy");
     }
-  })();
+  }
 </script>
 
 
@@ -1039,7 +760,7 @@
     if (!list.length) { tray.style.display = 'none'; return; }
 
     tray.style.display = 'flex';
-    chips.innerHTML = list.map(s => `<span class="compare-chip">${s.name}</span>`).join('');
+    chips.innerHTML = list.map(s => `<span class="compare-chip">${ISR_CORE.esc(s.name)}</span>`).join('');
     btn.href = `compare?ids=${list.map(s => encodeURIComponent(s.id)).join(',')}`;
 
     // Sync button states with stored list

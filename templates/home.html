@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261208c" />
+  <link rel="stylesheet" href="assets/styles.css?v=bd30c8631e" />
   <style>
     /* =========================================================
        HOME — editorial search hero
@@ -552,68 +552,6 @@
       font-weight: 600;
     }
 
-    /* ----- UTILITY BAND (prayer + checklist, below the fold) ----- */
-    .utility-band {
-      padding: 56px 0;
-      background: var(--surface-alt);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-    .utility-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 24px;
-      align-items: stretch;
-    }
-    .prayer-widget {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--r-lg);
-      padding: 22px 24px;
-    }
-    .prayer-widget__header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 14px;
-    }
-    .prayer-widget__header h3 {
-      margin: 0;
-      font-family: var(--font-sans);
-      font-size: 1rem;
-      font-weight: 600;
-    }
-    .prayer-widget__city { font-size: 0.85rem; color: var(--muted); }
-    .prayer-widget__grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .prayer {
-      text-align: center;
-      padding: 10px 6px;
-      background: var(--surface-alt);
-      border-radius: var(--r-md);
-      border: 1px solid transparent;
-    }
-    .prayer.is-next {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
-    .prayer__name {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .prayer__time {
-      font-weight: 700;
-      color: var(--ink);
-      margin-top: 4px;
-      font-size: 1rem;
-    }
-
     .checklist-card {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
       color: #fff;
@@ -668,6 +606,9 @@
       transform: translate(-50%, -50%);
     }
     .map-pin.is-featured { background: var(--cta); }
+    a.map-pin { text-decoration: none; }
+    a.map-pin:hover, a.map-pin:focus-visible { background: var(--primary-hover); color: #fff; }
+    .home-state-links__list { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; padding: 0; margin: 20px 0 0; }
     .map-overlay {
       position: absolute;
       left: 24px; bottom: 24px;
@@ -827,6 +768,9 @@
     .section { padding: 112px 0; }
     .section--tight { padding: 72px 0; }
     .section .section-title { margin-bottom: 40px; }
+    /* Two sections on the same background: one section's padding between them, not both. */
+    .section:not(.section--alt) + .section:not(.section--alt),
+    .section--alt + .section--alt { padding-top: 0; }
 
     /* ----- MOBILE ----- */
     @media (max-width: 1100px) {
@@ -843,7 +787,6 @@
       .trust-stat { padding: 20px 24px; }
       .audience-grid { grid-template-columns: repeat(2, 1fr); }
       .school-grid, .blog-grid, .review-strip { grid-template-columns: 1fr 1fr; }
-      .utility-grid { grid-template-columns: 1fr; }
       .job-list { grid-template-columns: 1fr; }
       .newsletter { grid-template-columns: 1fr; padding: 40px 28px; }
       .section { padding: 80px 0; }
@@ -877,14 +820,13 @@
     @media (max-width: 600px) {
       .school-grid, .blog-grid, .review-strip { grid-template-columns: 1fr; }
       .audience-grid { grid-template-columns: 1fr; }
-      .prayer-widget__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 0.78rem; }
     }
   </style>
 </head>
 <body class="home-page">
 
 <!-- ========== HEADER ========== -->
-<script src="assets/site-chrome.js?v=20261130"></script>
+<script src="assets/site-chrome.js?v=878385bf7f"></script>
 
 <main id="main">
 
@@ -972,45 +914,68 @@
   </div>
 </section>
 
-<!-- ========== TRUST STATS BAND ========== -->
-<section class="trust-band" aria-label="Platform stats">
+<!-- ========== BROWSE BY STATE ==========
+     Pins, state links and counts are filled on the server (api/_lib/pages.mjs).
+     The state list between the markers is also baked at build time
+     (scripts/generate-seo-pages.mjs), so it works even if live data fails. -->
+<section class="section" id="browse-by-state">
   <div class="container">
-    <p class="trust-band__eyebrow">A new home for the Islamic-school community</p>
-    <div class="trust-grid reveal">
-      <div class="trust-stat">
-        <span class="trust-stat__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1"/></svg>
-        </span>
-        <div class="trust-stat__num" data-school-count>—</div>
-        <div class="trust-stat__label">Schools listed</div>
-        <div class="trust-stat__sub">Across <span data-state-count>—</span> states</div>
+    <div class="section-title">
+      <div>
+        <span class="eyebrow">Browse by state</span>
+        <h2>Browse schools by state</h2>
       </div>
-      <div class="trust-stat">
-        <span class="trust-stat__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.39 6.95H22l-6.19 4.5L18.18 22 12 17.27 5.82 22l2.37-8.55L2 8.95h7.61z"/></svg>
-        </span>
-        <div class="trust-stat__num">Open</div>
-        <div class="trust-stat__label">Parent reviews</div>
-        <div class="trust-stat__sub">Submitted through an account and screened before publication</div>
-      </div>
-      <div class="trust-stat">
-        <span class="trust-stat__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </span>
-        <div class="trust-stat__num">Free</div>
-        <div class="trust-stat__label">For schools &amp; families</div>
-        <div class="trust-stat__sub">Listings are free during preview</div>
+      <a href="directory" class="btn btn--ghost">Open the directory →</a>
+    </div>
+
+    <div class="map-preview" aria-label="Map of states with Islamic schools listed">
+      <svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="gridp" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(15,81,50,0.06)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="800" height="380" fill="url(#gridp)"/>
+        <path d="M70,180 C100,110 190,80 320,90 C440,100 540,70 640,100 C730,130 740,220 700,280 C640,330 520,320 420,310 C300,298 200,320 130,300 C70,280 50,230 70,180 Z"
+              fill="rgba(15,81,50,0.10)" stroke="rgba(15,81,50,0.35)" stroke-width="1.5"/>
+        <path d="M660,110 L720,100 L730,140 L690,150 Z" fill="rgba(15,81,50,0.10)" stroke="rgba(15,81,50,0.35)" stroke-width="1"/>
+      </svg>
+
+      <!--ssr:mapPins--><!--/ssr:mapPins-->
+
+      <div class="map-overlay">
+        <div data-count-line>
+          <strong><span data-school-count></span> schools listed</strong>
+          <div class="small muted">across <span data-state-count></span> states</div>
+        </div>
+        <a href="directory" class="btn btn--primary btn--sm">Browse directory</a>
       </div>
     </div>
+
+    <nav class="home-state-links" aria-label="States with listed schools">
+      <ul class="home-state-links__list">
+        <!--ssr:stateLinks--><li><a href="/states/CA">California (CA)</a></li>
+        <li><a href="/states/FL">Florida (FL)</a></li>
+        <li><a href="/states/GA">Georgia (GA)</a></li>
+        <li><a href="/states/IA">Iowa (IA)</a></li>
+        <li><a href="/states/MA">Massachusetts (MA)</a></li>
+        <li><a href="/states/NJ">New Jersey (NJ)</a></li>
+        <li><a href="/states/NV">Nevada (NV)</a></li>
+        <li><a href="/states/NY">New York (NY)</a></li>
+        <li><a href="/states/TX">Texas (TX)</a></li>
+        <li><a href="/states/VA">Virginia (VA)</a></li>
+        <li><a href="/states/WY">Wyoming (WY)</a></li><!--/ssr:stateLinks-->
+      </ul>
+    </nav>
   </div>
 </section>
 
-<!-- ========== FEATURED SCHOOLS ========== -->
+<!-- ========== SCHOOL PROFILES (a few listings; not paid placement) ========== -->
 <section class="section">
   <div class="container">
     <div class="section-title">
       <div>
-        <span class="eyebrow">Featured schools</span>
+        <span class="eyebrow">School profiles</span>
         <h2>Explore Islamic schools</h2>
       </div>
       <a href="directory" class="btn btn--ghost">Browse all schools →</a>
@@ -1030,17 +995,17 @@
           <h3 class="school-card__title">Al-Furqan Academy</h3>
           <div class="school-card__loc">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span data-school-summary="al-furqan-academy">Loading school details…</span>
+            <span data-school-summary="al-furqan-academy"></span>
           </div>
           <div class="rating-block" data-school-id="al-furqan-academy">
             <span class="rating-block__num" hidden></span>
             <div class="rating-block__body">
               <div class="rating-block__stars" hidden></div>
-              <div class="rating-block__count">Loading reviews…</div>
+              <div class="rating-block__count">Reviews unavailable right now</div>
             </div>
             <div class="rating-block__tuition">
               <span class="rating-block__tuition-label">Tuition</span>
-              <span data-school-tuition="al-furqan-academy">—</span>
+              <span data-school-tuition="al-furqan-academy"></span>
             </div>
           </div>
           <div class="school-card__tags">
@@ -1064,17 +1029,17 @@
           <h3 class="school-card__title">Universal Academy of Florida</h3>
           <div class="school-card__loc">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span data-school-summary="universal-academy-of-florida">Loading school details…</span>
+            <span data-school-summary="universal-academy-of-florida"></span>
           </div>
           <div class="rating-block" data-school-id="universal-academy-of-florida">
             <span class="rating-block__num" hidden></span>
             <div class="rating-block__body">
               <div class="rating-block__stars" hidden></div>
-              <div class="rating-block__count">Loading reviews…</div>
+              <div class="rating-block__count">Reviews unavailable right now</div>
             </div>
             <div class="rating-block__tuition">
               <span class="rating-block__tuition-label">Tuition</span>
-              <span data-school-tuition="universal-academy-of-florida">—</span>
+              <span data-school-tuition="universal-academy-of-florida"></span>
             </div>
           </div>
           <div class="school-card__tags">
@@ -1098,17 +1063,17 @@
           <h3 class="school-card__title">Ibn Seena Academy</h3>
           <div class="school-card__loc">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span data-school-summary="ibn-seena-academy">Loading school details…</span>
+            <span data-school-summary="ibn-seena-academy"></span>
           </div>
           <div class="rating-block" data-school-id="ibn-seena-academy">
             <span class="rating-block__num" hidden></span>
             <div class="rating-block__body">
               <div class="rating-block__stars" hidden></div>
-              <div class="rating-block__count">Loading reviews…</div>
+              <div class="rating-block__count">Reviews unavailable right now</div>
             </div>
             <div class="rating-block__tuition">
               <span class="rating-block__tuition-label">Tuition</span>
-              <span data-school-tuition="ibn-seena-academy">—</span>
+              <span data-school-tuition="ibn-seena-academy"></span>
             </div>
           </div>
           <div class="school-card__tags">
@@ -1120,240 +1085,51 @@
   </div>
 </section>
 
-<!-- ========== AUDIENCES — Built for Everyone (refined) ========== -->
-<section class="section section--alt">
+<!-- ========== ISLAMIC SCHOOL VISIT CHECKLIST ========== -->
+<section class="section section--alt" id="visit-checklist">
   <div class="container">
-    <div class="section-title">
-      <div>
-        <span class="eyebrow">Built for everyone</span>
-        <h2>Made for parents, students, and educators</h2>
+    <div class="checklist-card">
+      <div class="checklist-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
       </div>
-      <p>Pick your path and we'll tailor what you see.</p>
-    </div>
-
-    <div class="audience-grid reveal">
-      <a href="directory" class="audience-card">
-        <div class="audience-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </div>
-        <h3>Find the best Islamic school for your child</h3>
-        <p>Search school listings, compare available details, and save favorites.</p>
-        <span class="audience-card__link">For parents →</span>
-      </a>
-
-      <a href="blog" class="audience-card">
-        <div class="audience-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
-        </div>
-        <h3>Explore programs and scholarships</h3>
-        <p>Read practical guides to help you research Islamic schools and compare your options.</p>
-        <span class="audience-card__link">For students →</span>
-      </a>
-
-      <a href="jobs" class="audience-card">
-        <div class="audience-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-        </div>
-        <h3>Jobs board coming soon</h3>
-        <p>Register your interest while we prepare the Islamic-school jobs board.</p>
-        <span class="audience-card__link">For educators →</span>
-      </a>
-
-      <a href="claim" class="audience-card">
-        <div class="audience-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h1"/><path d="M9 13h1"/><path d="M9 17h1"/><path d="M14 9h1"/><path d="M14 13h1"/><path d="M14 17h1"/></svg>
-        </div>
-        <h3>Manage your school listing</h3>
-        <p>Submit a request to claim an existing listing or add a school to the directory.</p>
-        <span class="audience-card__link">For schools →</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ========== UTILITY BAND — Prayer + Checklist (moved below the fold) ========== -->
-<section class="utility-band">
-  <div class="container">
-    <div class="utility-grid reveal">
-
-      <!-- Prayer times — compact, helpful, no longer dominant -->
-      <div class="prayer-widget" id="prayerWidget" data-city="Jacksonville" data-state="FL" data-country="US">
-        <div class="prayer-widget__header">
-          <h3>Prayer times today</h3>
-          <span class="prayer-widget__city" id="prayerWidgetCity">Jacksonville, FL</span>
-        </div>
-        <div class="prayer-widget__grid" id="prayerWidgetGrid">
-          <div class="prayer" data-prayer="Fajr"><div class="prayer__name">Fajr</div><div class="prayer__time">—</div></div>
-          <div class="prayer" data-prayer="Dhuhr"><div class="prayer__name">Dhuhr</div><div class="prayer__time">—</div></div>
-          <div class="prayer" data-prayer="Asr"><div class="prayer__name">Asr</div><div class="prayer__time">—</div></div>
-          <div class="prayer" data-prayer="Maghrib"><div class="prayer__name">Maghrib</div><div class="prayer__time">—</div></div>
-          <div class="prayer" data-prayer="Isha"><div class="prayer__name">Isha</div><div class="prayer__time">—</div></div>
-        </div>
-      </div>
-
-      <!-- Checklist lead magnet — still valuable, no longer above the fold -->
-      <div class="checklist-card">
-        <div class="checklist-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
-        </div>
-        <div class="checklist-card__body">
-          <strong>Free: 10-point Islamic school checklist</strong>
-          <p>Know exactly what to ask before you enroll. PDF.</p>
-          <a href="blog-post">Get the checklist →</a>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ========== MAP PREVIEW ========== -->
-<section class="section">
-  <div class="container">
-    <div class="section-title">
-      <div>
-        <span class="eyebrow">Explore the map</span>
-        <h2>Islamic schools across the country</h2>
-      </div>
-      <a href="directory" class="btn btn--ghost">Open full map →</a>
-    </div>
-
-    <div class="map-preview" aria-label="Map of Islamic schools in the United States">
-      <svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="gridp" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(15,81,50,0.06)" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="800" height="380" fill="url(#gridp)"/>
-        <path d="M70,180 C100,110 190,80 320,90 C440,100 540,70 640,100 C730,130 740,220 700,280 C640,330 520,320 420,310 C300,298 200,320 130,300 C70,280 50,230 70,180 Z"
-              fill="rgba(15,81,50,0.10)" stroke="rgba(15,81,50,0.35)" stroke-width="1.5"/>
-        <path d="M660,110 L720,100 L730,140 L690,150 Z" fill="rgba(15,81,50,0.10)" stroke="rgba(15,81,50,0.35)" stroke-width="1"/>
-      </svg>
-
-      <div class="map-pin is-featured" data-state="TX" style="left: 35%; top: 62%;" hidden></div>
-      <div class="map-pin" data-state="IA" style="left: 52%; top: 38%;" hidden></div>
-      <div class="map-pin" data-state="NJ" style="left: 76%; top: 44%;" hidden></div>
-      <div class="map-pin is-featured" data-state="FL" style="left: 72%; top: 66%;" hidden></div>
-      <div class="map-pin" data-state="CA" style="left: 22%; top: 70%;" hidden></div>
-      <div class="map-pin" data-state="NY" style="left: 80%; top: 32%;" hidden></div>
-
-      <div class="map-overlay">
-        <div>
-          <strong><span data-school-count>—</span> schools listed</strong>
-          <div class="small muted">across <span data-state-count>—</span> states</div>
-        </div>
-        <a href="directory" class="btn btn--primary btn--sm">Browse directory</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== REVIEWS ========== -->
-<section class="section section--alt">
-  <div class="container">
-    <div class="section-title">
-      <div>
-        <h2>Help families choose with your review</h2>
-      </div>
-    </div>
-
-    <p style="max-width: 60ch; color: var(--ink-soft);">
-      You can submit a review through an account. We screen each review before publication. If you have been part of an Islamic school as a parent or student, share your experience to help other families decide.
-    </p>
-    <p style="margin-top: 16px;">
-      <a class="btn btn--primary btn--sm" href="write-review">Write a review</a>
-      <a class="btn btn--ghost btn--sm" href="directory" style="margin-left:8px;">Browse all schools</a>
-    </p>
-  </div>
-</section>
-
-<!-- ========== JOBS ========== -->
-<section class="section">
-  <div class="container">
-    <div class="section-title">
-      <div>
-        <span class="eyebrow">Coming soon</span>
-        <h2>A jobs board for Islamic-school educators</h2>
-      </div>
-      <a href="jobs" class="btn btn--ghost">Join the waitlist →</a>
-    </div>
-
-    <p style="max-width: 60ch; color: var(--ink-soft);">
-      The jobs board is not open yet. Visit the jobs page to register your interest.
-    </p>
-  </div>
-</section>
-
-<!-- ========== BLOG ========== -->
-<section class="section section--alt">
-  <div class="container">
-    <div class="section-title">
-      <div>
-        <span class="eyebrow">From the blog</span>
-        <h2>Guides, news, and community voices</h2>
-      </div>
-      <a href="blog" class="btn btn--ghost">All articles →</a>
-    </div>
-
-    <div class="blog-grid reveal">
-      <a href="blog-post" class="post-card">
-        <div class="post-card__media" style="background: linear-gradient(135deg, var(--accent-soft), #E7DBC1);"></div>
-        <div class="post-card__body">
-          <div class="post-card__cat">Guides · For parents</div>
-          <h3>How to choose an Islamic school: a 10-point checklist</h3>
-          <p class="muted small">The questions every parent should ask before enrolling: academics, Quran program, safeguarding, and more.</p>
-          <div class="card__meta mt-8"><span>6 min read</span><span>·</span><span>Apr 18</span></div>
-        </div>
-      </a>
-
-      <div class="post-card post-card--soon" aria-disabled="true">
-        <div class="post-card__media" style="background: linear-gradient(135deg, var(--primary-soft), #BDD8C6);"></div>
-        <div class="post-card__body">
-          <div class="post-card__cat post-card__cat--soon">Coming soon</div>
-          <h3>Inside a full-time Hifz program: a week in the life</h3>
-          <p class="muted small">Balancing memorization, academics, and childhood: how top Hifz schools structure their day.</p>
-        </div>
-      </div>
-
-      <div class="post-card post-card--soon" aria-disabled="true">
-        <div class="post-card__media" style="background: linear-gradient(135deg, #F0E3D0, #D8C6A5);"></div>
-        <div class="post-card__body">
-          <div class="post-card__cat post-card__cat--soon">Coming soon</div>
-          <h3>Teaching Islamic Studies that sticks: 5 classroom ideas</h3>
-          <p class="muted small">Veteran teachers share what works: projects, discussions, and storytelling that keep students engaged.</p>
-        </div>
+      <div class="checklist-card__body">
+        <strong>Islamic school visit checklist</strong>
+        <p>24 items to check before you enroll, covering academics, Islamic studies, community, facilities, tuition and the school visit. Free and printable.</p>
+        <a href="islamic-school-visit-checklist.pdf" download>Download the checklist (PDF) →</a>
+        &nbsp;·&nbsp; <a href="blog-post">Read the guide →</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ========== FOR SCHOOLS CTA ========== -->
-<section class="school-cta-section">
+<section class="school-cta-section" id="for-schools">
   <div class="container">
     <div class="school-cta-inner reveal">
       <div class="school-cta-text">
-        <span class="eyebrow" style="color: var(--primary-soft); opacity: 0.85;">For Islamic schools</span>
+        <span class="eyebrow" style="color: var(--primary-soft); opacity: 0.85;">For school administrators</span>
         <h2>Is your school listed?</h2>
-        <p>Submit a new school listing or request to claim an existing profile. Claim requests are reviewed manually.</p>
+        <p>Add a school that isn't listed, claim your school's listing, or suggest a correction. Every request is reviewed manually by our team before anything changes on the site.</p>
         <ul class="school-cta-bullets">
-          <li><span class="bullet-check">✓</span> Submit school information for review</li>
-          <li><span class="bullet-check">✓</span> Request corrections to an existing listing</li>
-          <li><span class="bullet-check">✓</span> Review responses and job postings are coming soon</li>
+          <li><span class="bullet-check">✓</span> Add a school: send us a school that isn't in the directory yet</li>
+          <li><span class="bullet-check">✓</span> Claim a listing: manage your school's existing profile</li>
+          <li><span class="bullet-check">✓</span> Suggest a correction: tell us what is wrong or out of date</li>
         </ul>
         <div class="school-cta-actions">
-          <a href="add-school?mode=add" class="btn btn--cta btn--lg">Add your school — it's free</a>
-          <a href="claim" class="btn btn--ghost-light btn--lg">Claim existing listing →</a>
+          <a href="add-school?mode=add" class="btn btn--cta btn--lg">Add a school</a>
+          <a href="claim" class="btn btn--ghost-light btn--lg">Claim a listing</a>
+          <a href="contact?topic=A%20specific%20school" class="btn btn--ghost-light btn--lg">Suggest a correction</a>
         </div>
+        <p style="margin: 16px 0 0; font-size: 0.92rem;">Listings are free. Requests are reviewed manually.</p>
       </div>
-      <div class="school-cta-card">
+      <div class="school-cta-card" data-count-line>
         <div class="cta-card-eyebrow">Already listed</div>
-        <div class="cta-card-count" data-school-count>—</div>
-        <div class="cta-card-label">Islamic schools across<br><span data-state-codes>—</span></div>
+        <div class="cta-card-count" data-school-count></div>
+        <div class="cta-card-label">Islamic schools across<br><span data-state-codes></span></div>
         <div class="cta-card-divider"></div>
-        <div class="cta-card-stat"><span data-state-count>—</span><span class="cta-stat-label">states</span></div>
+        <div class="cta-card-stat"><span data-state-count></span><span class="cta-stat-label">states</span></div>
         <div class="cta-card-stat"><span>Manual</span><span class="cta-stat-label">claim review</span></div>
-        <a href="add-school" class="btn btn--surface btn--block" style="margin-top: 20px;">Get started →</a>
+        <a href="add-school?mode=add" class="btn btn--surface btn--block" style="margin-top: 20px;">Add a school →</a>
       </div>
     </div>
   </div>
@@ -1492,6 +1268,58 @@
   }
 </style>
 
+<!-- ========== TRUST STATS BAND ========== -->
+<section class="trust-band" aria-label="Platform stats">
+  <div class="container">
+    <p class="trust-band__eyebrow">A new home for the Islamic-school community</p>
+    <div class="trust-grid reveal">
+      <div class="trust-stat" data-count-line>
+        <span class="trust-stat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1"/></svg>
+        </span>
+        <div class="trust-stat__num" data-school-count></div>
+        <div class="trust-stat__label">Schools listed</div>
+        <div class="trust-stat__sub">Across <span data-state-count></span> states</div>
+      </div>
+      <div class="trust-stat">
+        <span class="trust-stat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.39 6.95H22l-6.19 4.5L18.18 22 12 17.27 5.82 22l2.37-8.55L2 8.95h7.61z"/></svg>
+        </span>
+        <div class="trust-stat__num">Open</div>
+        <div class="trust-stat__label">Parent reviews</div>
+        <div class="trust-stat__sub">Anyone with an account can submit one; our team reads each before it is published</div>
+      </div>
+      <div class="trust-stat">
+        <span class="trust-stat__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+        <div class="trust-stat__num">Free</div>
+        <div class="trust-stat__label">For schools &amp; families</div>
+        <div class="trust-stat__sub">Listings are free during preview</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== REVIEWS ========== -->
+<section class="section section--alt">
+  <div class="container">
+    <div class="section-title">
+      <div>
+        <h2>Help families choose with your review</h2>
+      </div>
+    </div>
+
+    <p style="max-width: 60ch; color: var(--ink-soft);">
+      Anyone with an account can submit a review. Our team reads each one before it is published and removes content that breaks our <a href="write-review#guidelines">review guidelines</a>. We don't verify reviewers' identities, and no one can pay to publish, remove or change a review.
+    </p>
+    <p style="margin-top: 16px;">
+      <a class="btn btn--primary btn--sm" href="write-review">Write a review</a>
+      <a class="btn btn--ghost btn--sm" href="directory" style="margin-left:8px;">Browse all schools</a>
+    </p>
+  </div>
+</section>
+
 <!-- ========== NEWSLETTER ========== -->
 <section class="section">
   <div class="container">
@@ -1515,7 +1343,7 @@
 <!-- ========== PARTNERS ========== -->
 <section class="section section--tight">
   <div class="container">
-    <p class="text-center small muted" style="margin-bottom: 24px;">Accreditors &amp; organizations in the Islamic-school community</p>
+    <p class="text-center small muted" style="margin-bottom: 24px;">Accreditors &amp; organizations in the Islamic-school community. Listed for reference only; none is a partner of this site.</p>
     <div class="partners">
       <span class="partner-logo">CISNA</span>
       <span class="partner-logo">Cognia</span>
@@ -1532,9 +1360,9 @@
 
 <div id="site-footer"></div>
 
-<script src="assets/main.js?v=20261002"></script>
-<script src="assets/prayer-times.js?v=20261002"></script>
-<script src="assets/featured-ratings.js?v=20261121"></script>
-<script type="module" src="assets/homepage-data.js?v=20261209"></script>
+<script src="assets/main.js?v=f3978bfb40"></script>
+<script src="assets/featured-ratings.js?v=606f24ed4a"></script>
+<script type="application/json" id="heroCities">null</script>
+<script type="module" src="assets/homepage-data.js?v=ef66891d04"></script>
 </body>
 </html>

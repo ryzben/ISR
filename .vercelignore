@@ -1,0 +1,31 @@
+# Files kept in the repo but never deployed (not publicly downloadable).
+# Check after each deploy: node scripts/check-public-files.mjs <deployment URL>
+
+# Database scripts (schema, policies, data fixes)
+/supabase-*.sql
+/user-auth-setup.sql
+/supabase/
+
+# Internal docs and notes
+/CLAUDE.md
+/README.md
+/*.docx
+/*.md
+
+# Old copies, prototypes and archives
+/prototype/
+/islamicschoolreview-deploy/
+/islamicschoolreview-deploy.zip
+/zivygJL4
+
+# Developer scripts and tests. The build script (vercel.json buildCommand)
+# must be uploaded, so /scripts/* (not /scripts/) lets the "!" line re-include it.
+/scripts/*
+!/scripts/generate-seo-pages.mjs
+/tests/
+/migrate_canonical.py
+/verify_prototype.py
+
+# Netlify config (this site is on Vercel; vercel.json is the live config)
+/_headers
+/_redirects

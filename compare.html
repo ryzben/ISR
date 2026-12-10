@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261002" />
+  <link rel="stylesheet" href="assets/styles.css?v=bd30c8631e" />
   <style>
     .compare-hero { padding: 48px 0 32px; background: var(--surface-alt, #f7f8f6); }
     .compare-section { padding: 32px 0 72px; }
@@ -62,7 +62,7 @@
 </head>
 <body>
 
-<script src="assets/site-chrome.js?v=20261130"></script>
+<script src="assets/site-chrome.js?v=878385bf7f"></script>
 
 <main id="main">
   <section class="compare-hero">
@@ -80,9 +80,9 @@
 </main>
 
 <div id="site-footer"></div>
-<script src="assets/main.js?v=20261002"></script>
+<script src="assets/main.js?v=f3978bfb40"></script>
 <script type="module">
-  import { getSchools, schoolInitials, schoolPagePath, schoolStatus } from './assets/schools-data.js?v=20261002';
+  import { getSchools, schoolInitials, schoolPagePath, schoolStatus, accreditationText } from './assets/schools-data.js?v=dec9593ff9';
 
   const content = document.getElementById('compareContent');
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -132,7 +132,7 @@
       ['Address', schools.map((school) => school.address)],
       ['Phone', schools.map((school) => school.phone)],
       ['Website', schools.map((school) => school.website)],
-      ['Accreditation', schools.map((school) => school.accreditation)],
+      ['Accreditation', schools.map((school) => accreditationText(school))],
       ['Enrollment', schools.map((school) => school.enrollment)],
     ].map(([label, values]) => row(label, values)).join('');
 
