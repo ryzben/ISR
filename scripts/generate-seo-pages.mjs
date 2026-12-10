@@ -1,6 +1,6 @@
 // Build step for state and city pages. Runs on every Vercel build
 // (vercel.json "buildCommand") and by hand:
-//   node scripts/generate-seo-pages.mjs           update directory.html, print the page list
+//   node scripts/generate-seo-pages.mjs           bake fallback state links into templates/, print the page list
 //   node scripts/generate-seo-pages.mjs --check   print only, change nothing
 //
 // It reads every school from Supabase and works out which state and city pages
@@ -10,20 +10,19 @@
 // The pages themselves, and /sitemap.xml, are rendered on request by
 // api/seo-page.mjs from the same data and the same code (listSeoPages), so they
 // are always current, even between builds. The directory also loads its
-// "Browse by state" links and state count live in the browser. This script
-// only bakes a fallback copy of those into directory.html (for crawlers,
-// no-JS visitors and a failed data load) and checks that everything agrees.
+// "Browse by state" links and state count live on the server. This script
+// only bakes a fallback copy of the state list into templates/home.html and
+// templates/directory.html (shown if live data fails) and reports the pages.
 // Nothing depends on a rebuild; there are no automatic deploys on data changes.
 //
-// Builds never fail because Supabase is unreachable: directory.html then keeps
-// its committed copy (the page also refreshes these from live data in the browser).
+// Builds never fail because Supabase is unreachable: the templates then keep
+// their committed copy.
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchAllSchools } from "../api/_lib/data.mjs";
-import {
-  listSeoPages, renderDirectoryIntro, renderSitemap, renderStateLinksBlock, schoolsWithoutStatePage,
-} from "../api/_lib/school-page.mjs";
+import { listSeoPages, renderSitemap, schoolsWithoutStatePage } from "../api/_lib/school-page.mjs";
+import { core, fill } from "../api/_lib/pages.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ONLY = process.argv.includes("--check");
@@ -31,7 +30,7 @@ const ON_VERCEL = Boolean(process.env.VERCEL);
 
 function giveUp(message) {
   if (ON_VERCEL) {
-    console.warn(`generate-seo-pages: ${message} Keeping the committed directory.html; the build continues.`);
+    console.warn(`generate-seo-pages: ${message} Keeping the committed templates; the build continues.`);
     process.exit(0);
   }
   throw new Error(message);
@@ -60,16 +59,13 @@ console.log(`sitemap.xml: ${sitemapUrls} URLs (served live by api/seo-page.mjs)`
 
 if (CHECK_ONLY) process.exit(0);
 
-// Bake the directory's state links and intro.
-const directoryPath = path.join(ROOT, "directory.html");
-let html = await readFile(directoryPath, "utf8");
-const blocks = [
-  [/<!-- GENERATED STATE LINKS:START -->[\s\S]*?<!-- GENERATED STATE LINKS:END -->/, renderStateLinksBlock(schools)],
-  [/<!-- GENERATED DIRECTORY INTRO:START -->[\s\S]*?<!-- GENERATED DIRECTORY INTRO:END -->/, renderDirectoryIntro(schools)],
-];
-for (const [pattern, value] of blocks) {
-  if (!pattern.test(html)) giveUp(`directory.html is missing the markers for ${pattern.source.slice(5, 40)}…; not updated.`);
-  html = html.replace(pattern, () => value);
+// Bake the "Browse by state" list into the page templates. The pages are
+// rendered live on every request (api/home-page.mjs, api/directory-page.mjs);
+// this copy is only what they show if the database can't be reached then.
+for (const name of ["home.html", "directory.html"]) {
+  const file = path.join(ROOT, "templates", name);
+  const html = await readFile(file, "utf8");
+  if (!/<!--ssr:stateLinks-->[\s\S]*?<!--\/ssr:stateLinks-->/.test(html)) giveUp(`templates/${name} is missing its stateLinks slot; not updated.`);
+  await writeFile(file, fill(html, "stateLinks", core.stateLinksList(schools)), "utf8");
 }
-await writeFile(directoryPath, html, "utf8");
-console.log(`Updated directory.html (${states.length} states).`);
+console.log(`Baked ${states.length} state links into templates/home.html and templates/directory.html.`);

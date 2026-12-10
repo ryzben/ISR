@@ -25,16 +25,20 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK = process.argv.includes("--check");
 
-// Files that may contain ?v= references: top-level pages, assets JS/CSS, server templates.
+// Files that may contain ?v= references: top-level pages, page templates, assets JS/CSS, server templates.
 function sourceFiles() {
   const top = readdirSync(ROOT).filter((f) => f.endsWith(".html")).map((f) => path.join(ROOT, f));
+  // Page templates rendered by api/ functions (served at "/", "/directory", "/schools/…").
+  const templates = existsSync(path.join(ROOT, "templates"))
+    ? readdirSync(path.join(ROOT, "templates")).filter((f) => f.endsWith(".html")).map((f) => path.join(ROOT, "templates", f))
+    : [];
   const assets = readdirSync(path.join(ROOT, "assets"))
     .filter((f) => /\.(js|css)$/.test(f))
     .map((f) => path.join(ROOT, "assets", f));
   const lib = readdirSync(path.join(ROOT, "api", "_lib"))
     .filter((f) => f.endsWith(".mjs"))
     .map((f) => path.join(ROOT, "api", "_lib", f));
-  return [...top, ...assets, ...lib];
+  return [...top, ...templates, ...assets, ...lib];
 }
 
 // "assets/x.js?v=…", "/assets/x.js?v=…", "./assets/x.js?v=…", and inside assets/ "./x.js?v=…".

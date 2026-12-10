@@ -27,6 +27,38 @@
       "permanent": true
     },
     {
+      "source": "/directory.html",
+      "destination": "/directory",
+      "permanent": true
+    },
+    {
+      "source": "/school",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "(?<id>.+)"
+        }
+      ],
+      "destination": "/schools/:id",
+      "permanent": true
+    },
+    {
+      "source": "/school",
+      "destination": "/directory",
+      "permanent": false
+    },
+    {
+      "source": "/school.html",
+      "destination": "/directory",
+      "permanent": false
+    },
+    {
+      "source": "/templates/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/sign-in",
       "destination": "/signin",
       "permanent": true
@@ -63,6 +95,14 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/home-page"
+    },
+    {
+      "source": "/directory",
+      "destination": "/api/directory-page"
+    },
     {
       "source": "/schools/:slug",
       "destination": "/api/school-page?slug=:slug"
@@ -144,8 +184,14 @@
     }
   ],
   "functions": {
+    "api/home-page.mjs": {
+      "includeFiles": "templates/home.html"
+    },
+    "api/directory-page.mjs": {
+      "includeFiles": "templates/directory.html"
+    },
     "api/school-page.mjs": {
-      "includeFiles": "school.html"
+      "includeFiles": "templates/school.html"
     },
     "api/seo-page.mjs": {
       "includeFiles": "404.html"

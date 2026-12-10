@@ -119,7 +119,7 @@ test(".vercelignore keeps SQL, docs, prototypes, archives, scripts and tests out
   assert.ok(lines.includes("!/scripts/generate-seo-pages.mjs"), "build script must stay uploaded");
   assert.deepEqual(lines.filter((l) => l.startsWith("!")), ["!/scripts/generate-seo-pages.mjs"]);
   // Files the live site needs must not be ignored.
-  for (const needed of ["/api/", "/assets/", "/data/", "/school.html", "/index.html"]) {
+  for (const needed of ["/api/", "/assets/", "/data/", "/templates/", "/islamic-school-visit-checklist.pdf"]) {
     assert.ok(!lines.includes(needed), `${needed} must stay deployed`);
   }
 });

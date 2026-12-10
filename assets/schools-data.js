@@ -5,6 +5,12 @@
    ============================================================ */
 
 import "./feature-flags.js?v=a039ecc3c5";
+import "./us-states.js?v=cbd2d86a2a";
+import "./school-core.js?v=a69ddc403c";
+
+// Shared with the server (api/ functions): one implementation of counts,
+// filtering, status and wording. See assets/school-core.js.
+const CORE = globalThis.ISR_CORE;
 
 const SUPABASE_URL = 'https://vprltwjduekabkizlbkv.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwcmx0d2pkdWVrYWJraXpsYmt2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDE3MzEsImV4cCI6MjA5MzIxNzczMX0.oHNRX6q9jXbR8W3yULzWf1bstHVulYJOGghmthQazTA';
@@ -42,39 +48,15 @@ export function normalizeSchool(school) {
   };
 }
 
-export const NOT_PROVIDED = "Not provided";
-
+export const NOT_PROVIDED = CORE.NOT_PROVIDED;
 /** "Dec 8, 2026" from a date or timestamp string; "" if missing or invalid. */
-export function formatDay(value) {
-  const day = String(value || "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return "";
-  const d = new Date(`${day}T12:00:00Z`);
-  return Number.isNaN(d.getTime())
-    ? ""
-    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-}
-
-/**
- * Accreditation as plain text: "Cognia (source: example.org, checked Dec 1, 2026)",
- * or "Not provided" when the listing has no sourced accreditation.
- */
-export function accreditationText(school) {
-  if (!school?.accreditation) return NOT_PROVIDED;
-  const source = String(school.accreditation_source || "")
-    .replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
-  const checked = formatDay(school.accreditation_checked);
-  return `${school.accreditation} (source: ${source}${checked ? `, checked ${checked}` : ""})`;
-}
-
+export const formatDay = CORE.formatDay;
+/** Accreditation as plain text, or "Not provided" when it has no recorded source. */
+export const accreditationText = CORE.accreditationText;
 /** True when a feature flag in assets/feature-flags.js is on. */
-export function isFlagOn(name) {
-  return globalThis.ISR_FLAGS?.[name] === true;
-}
-
+export const isFlagOn = CORE.flagOn;
 /** Show the "Verified" badge for this school? (Off site-wide until the claim flow exists.) */
-export function showVerified(school) {
-  return isFlagOn("verifiedBadge") && !!school?.verified;
-}
+export const showVerified = CORE.showVerified;
 
 // One in-flight promise, shared across all callers.
 let _cache = null;
@@ -145,84 +127,29 @@ export async function uniqueCities(stateCode) {
   return [...new Set(cities)].sort((a, b) => a.localeCompare(b));
 }
 
-export function schoolStatus(school) {
-  if (showVerified(school)) return "Verified";
-  if (school?.claimed) return "Claimed";
-  return "Unclaimed";
-}
-
-export function schoolSlug(value) {
-  return String(value ?? "")
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-export function schoolPagePath(id) {
-  const schoolId = schoolSlug(id);
-  return schoolId ? `schools/${schoolId}` : "directory";
-}
-
-export function schoolInitials(name) {
-  const value = String(name || "").normalize("NFD").replace(/\p{M}/gu, "").trim();
-  const words = value.match(/[\p{L}\p{N}]+/gu) || [];
-  if (/^al[-\u2010-\u2015]/i.test(value)) words.shift();
-  if (!words.length) return "?";
-  if (words.length === 1) return Array.from(words[0]).slice(0, 2).join("").toUpperCase();
-  return `${Array.from(words[0])[0]}${Array.from(words[1])[0]}`.toUpperCase();
-}
-
-/* ----------------------------------------------------------
-   Filtering
-   ---------------------------------------------------------- */
-function _matchesGrade(school, grade) {
-  if (!grade || grade === 'all') return true;
-  const g = (school.grades || '').toLowerCase();
-  const flat = g.replace(/[\s–—-]+/g, '');
-
-  if (grade === 'elementary') {
-    return /\bprek\b|\bpre-?k\b|kindergarten|^k\b|grade[s]?(1|2|3|4|5)|\b(k|1|2|3|4|5)\b/.test(g)
-      || flat.includes('prek') || flat.includes('kg');
-  }
-  if (grade === 'middle') return /6|7|8|middle/.test(g);
-  if (grade === 'high')   return /9|10|11|12|high/.test(g);
-  return true;
-}
+export const schoolStatus = CORE.status;
+export const schoolStatusNote = CORE.statusNote;
+export const schoolSlug = CORE.slug;
+export const schoolPagePath = CORE.pagePath;
+export const schoolInitials = CORE.initials;
+/** Filter schools by query, state, city, grade band. */
+export const filterSchools = CORE.filter;
+/** A–Z; verified first only while the verifiedBadge flag is on. */
+export const sortDefault = CORE.sortDefault;
+/** Published school and state counts: the one definition (homepage + directory). */
+export const siteStats = CORE.stats;
 
 /**
- * Filter schools by query, state, city, grade band.
+ * Approved review ratings by school id: { "school-id": [5, 4, …] }.
+ * Shared by the homepage and the directory. Resolves null if reviews can't load.
  */
-export function filterSchools(schools, criteria = {}) {
-  if (!Array.isArray(schools)) return [];
-  const q     = (criteria.q     || '').trim().toLowerCase();
-  const state = (criteria.state || '').trim();
-  const city  = (criteria.city  || '').trim().toLowerCase();
-  const grade = (criteria.grade || '').trim().toLowerCase();
-
-  return schools.filter((s) => {
-    if (state && s.state !== state) return false;
-    if (city  && (s.city || '').toLowerCase() !== city) return false;
-    if (!_matchesGrade(s, grade)) return false;
-    if (q) {
-      const hay = [s.name, s.city, s.state, s.description, s.grades]
-        .filter(Boolean).join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-/**
- * Default order: alphabetical. When the verifiedBadge flag is on, verified
- * listings come first (verification is free and never bought).
- */
-export function sortDefault(schools) {
-  return [...schools].sort((a, b) => {
-    const va = showVerified(a) ? 1 : 0;
-    const vb = showVerified(b) ? 1 : 0;
-    if (vb - va !== 0) return vb - va;
-    return (a.name || '').localeCompare(b.name || '');
-  });
+let _ratings = null;
+export function getReviewRatings() {
+  _ratings ??= fetch(`${SUPABASE_URL}/rest/v1/reviews?select=school_id,rating&status=eq.approved`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+  })
+    .then((res) => (res.ok ? res.json() : []))
+    .then((rows) => CORE.ratingsBySchool(Array.isArray(rows) ? rows : []))
+    .catch(() => { _ratings = null; return {}; });
+  return _ratings;
 }

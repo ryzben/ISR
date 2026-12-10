@@ -191,7 +191,7 @@ ${LISTING_CSS}
   ${FRAGMENT_LINK_FIX}
 </head>
 <body>
-<script src="/assets/site-chrome.js?v=cbc2273b37"></script>
+<script src="/assets/site-chrome.js?v=878385bf7f"></script>
 <main id="main">
   <section class="section section--alt"><div class="container seo-content">
     ${content}
@@ -287,11 +287,10 @@ export function renderSchoolPage(school) {
 // parent ratings, reviews, Write a review, Save, Compare and similar schools)
 // served at the clean URL, with title, description, canonical, robots, social
 // tags and JSON-LD filled in on the server so crawlers see them without JS.
-// The plain listing goes in a <noscript> block for visitors and crawlers that
-// don't run JavaScript. Robots follows the same 60-word rule as the listing,
+// The body is filled by renderProfileBody (api/_lib/pages.mjs). Robots follows the same 60-word rule as the listing,
 // so thin listings stay noindex and out of the sitemap.
 //
-// `template` is the raw school.html text. Returns null if it doesn't look like
+// `template` is the raw templates/school.html text. Returns null if it doesn't look like
 // school.html, so the caller can fall back to renderSchoolPage().
 export function renderProfilePage(school, template) {
   if (typeof template !== "string" || !template.includes('id="schoolMain"') || !template.includes('<main id="main">')) {
@@ -347,8 +346,7 @@ export function renderProfilePage(school, template) {
     meta("name", "twitter:description", d),
     meta("name", "twitter:image", img),
     [/<script id="schoolJsonLd" type="application\/ld\+json">[\s\S]*?<\/script>/, `<script id="schoolJsonLd" type="application/ld+json">${jsonLd}</script>`],
-    [/<\/head>/, `  <noscript><style>\n${LISTING_CSS}\n  </style></noscript>\n  ${FRAGMENT_LINK_FIX}\n</head>`],
-    [/<main id="main">/, `<main id="main">\n<noscript><section class="section section--alt"><div class="container seo-content">\n${listing.content}\n</div></section></noscript>`],
+    [/<\/head>/, `  ${FRAGMENT_LINK_FIX}\n</head>`],
   ];
   // A function replacement inserts the text literally ("$&", "$'" in school text stay as typed).
   return swaps.reduce((html, [pattern, value]) => html.replace(pattern, () => value), template);
@@ -365,9 +363,10 @@ function clip(text, max) {
 export function renderNotFoundPage({
   heading = "We couldn't find that school",
   lede = "The listing may have been removed or the link may be mistyped.",
+  title = "School not found | Islamic School Review",
 } = {}) {
   return pageTemplate({
-    title: "School not found | Islamic School Review",
+    title,
     description: "We could not find this school listing.",
     canonical: "/directory",
     robots: "noindex,follow",
