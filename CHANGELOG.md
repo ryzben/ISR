@@ -3,6 +3,8 @@
 ## Unreleased — Parent journey audit fixes (`fix/audit-parent-journey`, not deployed)
 
 ### Fixed
+- Homepage spacing: two sections on the same background no longer stack both paddings. The gap after "Browse schools by state" goes from 224px to 112px of padding (80px on tablet and phone), and the newsletter → partners gap from 184px to 112px. Boundaries where the background color changes keep their padding on each side.
+- Homepage: the visit checklist card fills the container width on desktop and tablet instead of stopping at 760px. Phone layout unchanged.
 - The homepage, directory and school profiles arrive with real content in the first response. Before, they were static shells filled in by JavaScript after a Supabase request, so crawlers, visitors without JavaScript and slow phones saw "—", "Loading schools…" and "Loading reviews…". A slow or failed request also showed a false "School not found" (an 8-second watchdog and network errors both used the not-found screen).
   - `/` and `/directory` are now rendered by `api/home-page.mjs` and `api/directory-page.mjs` from `templates/home.html` and `templates/directory.html`. Profiles (`api/school-page.mjs`, `templates/school.html`) now render the whole body: details, contact, reviews and similar schools.
   - The browser only adds interactivity (filters, photos, votes, Save, Compare) and uses the data embedded in the page, with no second request.
