@@ -13,7 +13,7 @@
 
 ### Unchanged
 - Hero headline, intro text, search, popular links and colors.
-## Unreleased — Parent journey audit fixes (`fix/audit-parent-journey`, not deployed)
+## 2026-12-09 — Parent journey audit fixes (`fix/audit-parent-journey`)
 
 ### Fixed
 - Homepage spacing: two sections on the same background no longer stack both paddings. The gap after "Browse schools by state" goes from 224px to 112px of padding (80px on tablet and phone), and the newsletter → partners gap from 184px to 112px. Boundaries where the background color changes keep their padding on each side.
@@ -84,7 +84,7 @@
 ### Not done (needs a decision)
 - Measurement (searches with no results, profile opens from search, website/phone clicks): the site has no analytics. Website and phone links carry `data-track` attributes, ready for whichever tool is chosen.
 
-## Unreleased — Verified badge behind a flag, accreditation sources (`feat/verified-accreditation`, not deployed)
+## 2026-12-09 — Verified badge behind a flag, accreditation sources (`feat/verified-accreditation`)
 
 - Verified badge, "Verified first" sort and similar-school ordering only while the `verifiedBadge` flag is on (off until the claim flow exists).
 - Accreditation shown only with `accreditation_source`; otherwise "Not provided". No guessing from descriptions, no hard-coded values.
