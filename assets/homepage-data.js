@@ -1,4 +1,4 @@
-import { getSchools, schoolStatus } from "./schools-data.js?v=20261002";
+import { getSchools, schoolStatus, showVerified } from "./schools-data.js?v=fc3b93b3a2";
 
 const STATE_NAMES = {
   FL: "Florida", TX: "Texas", CA: "California", NY: "New York", NJ: "New Jersey",
@@ -18,7 +18,7 @@ function renderSchoolCard(school) {
   const status = card.querySelector(`[data-school-status="${CSS.escape(school.id)}"]`);
   if (status) {
     status.textContent = schoolStatus(school);
-    status.classList.toggle("school-card__badge--verified", !!school.verified);
+    status.classList.toggle("school-card__badge--verified", showVerified(school));
   }
 
   const summary = card.querySelector(`[data-school-summary="${CSS.escape(school.id)}"]`);

@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261002" />
+  <link rel="stylesheet" href="assets/styles.css?v=bd30c8631e" />
   <style>
     /* ===== Beta notice strip ===== */
     .beta-strip {
@@ -294,7 +294,7 @@
 </head>
 <body>
 
-<script src="assets/site-chrome.js?v=20261130"></script>
+<script src="assets/site-chrome.js?v=cbc2273b37"></script>
 
 <main id="main">
 
@@ -459,8 +459,8 @@
 
 <div id="site-footer"></div>
 
-<script src="assets/main.js?v=20261002"></script>
-<script src="assets/favorites.js?v=20261002"></script>
+<script src="assets/main.js?v=f3978bfb40"></script>
+<script src="assets/favorites.js?v=75d3cc782a"></script>
 
 <!-- ========== SCHOOL DETAIL RENDER MODULE ========== -->
 <script type="module">
@@ -472,7 +472,9 @@
     schoolPagePath,
     schoolSlug,
     schoolStatus,
-  } from "./assets/schools-data.js?v=20261002";
+    showVerified,
+    accreditationText,
+  } from "./assets/schools-data.js?v=fc3b93b3a2";
 
   const SUPABASE_URL      = 'https://vprltwjduekabkizlbkv.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwcmx0d2pkdWVrYWJraXpsYmt2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDE3MzEsImV4cCI6MjA5MzIxNzczMX0.oHNRX6q9jXbR8W3yULzWf1bstHVulYJOGghmthQazTA';
@@ -649,7 +651,7 @@
     // ---- HERO ----
     $("schoolName").textContent = s.name;
     const badge = $("schoolStatusBadge");
-    if (s.verified) {
+    if (showVerified(s)) {
       badge.textContent = schoolStatus(s);
       badge.className = "badge badge--accent";
     } else {
@@ -676,7 +678,7 @@
     $("schoolQuickFacts").innerHTML = qf.join("");
 
     // ---- BANNERS ----
-    if (s.verified) {
+    if (showVerified(s)) {
       $("schoolVerifiedBanner").hidden = false;
     } else {
       $("schoolPreviewBanner").hidden = false;
@@ -733,6 +735,7 @@
     if (s.grades)        facts.push(fact("Grades served", s.grades));
     if (where)           facts.push(fact("Location", where));
     if (s.tuition_range) facts.push(fact("Tuition", s.tuition_range));
+    facts.push(fact("Accreditation", accreditationText(s)));
     facts.push(fact("Listing status", schoolStatus(s)));
     $("schoolFacts").innerHTML = facts.join("");
 
@@ -776,10 +779,10 @@
     try {
       const all = await getSchools();
       // Pick up to 3 schools in the same state, excluding the current one;
-      // prefer verified listings to keep the rail looking solid.
+      // verified listings first only while the verifiedBadge flag is on.
       const sameState = filterSchools(all, { state: currentSchool.state })
         .filter((s) => s.id !== currentSchool.id);
-      sameState.sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0));
+      sameState.sort((a, b) => (showVerified(b) ? 1 : 0) - (showVerified(a) ? 1 : 0));
       const picks = sameState.slice(0, 3);
       $("schoolSimilar").innerHTML = picks.map(similarCard).join("")
         || `<p class="muted">No similar schools listed yet.</p>`;

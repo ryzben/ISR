@@ -4,6 +4,8 @@
    SOURCE: Supabase REST API
    ============================================================ */
 
+import "./feature-flags.js?v=a039ecc3c5";
+
 const SUPABASE_URL = 'https://vprltwjduekabkizlbkv.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwcmx0d2pkdWVrYWJraXpsYmt2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDE3MzEsImV4cCI6MjA5MzIxNzczMX0.oHNRX6q9jXbR8W3yULzWf1bstHVulYJOGghmthQazTA';
 
@@ -23,17 +25,55 @@ async function _loadFromSupabase() {
   return data.map(normalizeSchool);
 }
 
-function normalizeSchool(school) {
+// Accreditation is shown only when the listing records where it came from
+// (accreditation_source). It is never hard-coded or guessed from the description.
+// Keep in sync with normalizeSchool in api/_lib/school-page.mjs.
+export function normalizeSchool(school) {
   const description = String(school.description || "");
   const enrollment = description.match(/\b(?:serves|serving|with)\s+([\d,]+\+?)\s+students?\b/i);
-  const accreditation = description.match(/\b(?:accredited by|accreditation(?:s)?(?: include|:)?)[\s:]+(.+?)(?=,?\s+with\s+[\d,]+\+?\s+students?\b|[.;]|$)/i);
+  const accreditation = String(school.accreditation || "").trim();
+  const accreditationSource = String(school.accreditation_source || "").trim();
 
   return {
     ...school,
     enrollment: school.enrollment || (enrollment ? `${enrollment[1]} students` : ""),
-    accreditation: school.accreditation || accreditation?.[1]?.trim() ||
-      (school.id === "al-furqan-academy" ? "ICNEF, FCIS, CISNA" : ""),
+    accreditation: accreditation && accreditationSource ? accreditation : "",
+    accreditation_source: accreditation && accreditationSource ? accreditationSource : "",
   };
+}
+
+export const NOT_PROVIDED = "Not provided";
+
+/** "Dec 8, 2026" from a date or timestamp string; "" if missing or invalid. */
+export function formatDay(value) {
+  const day = String(value || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return "";
+  const d = new Date(`${day}T12:00:00Z`);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+/**
+ * Accreditation as plain text: "Cognia (source: example.org, checked Dec 1, 2026)",
+ * or "Not provided" when the listing has no sourced accreditation.
+ */
+export function accreditationText(school) {
+  if (!school?.accreditation) return NOT_PROVIDED;
+  const source = String(school.accreditation_source || "")
+    .replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  const checked = formatDay(school.accreditation_checked);
+  return `${school.accreditation} (source: ${source}${checked ? `, checked ${checked}` : ""})`;
+}
+
+/** True when a feature flag in assets/feature-flags.js is on. */
+export function isFlagOn(name) {
+  return globalThis.ISR_FLAGS?.[name] === true;
+}
+
+/** Show the "Verified" badge for this school? (Off site-wide until the claim flow exists.) */
+export function showVerified(school) {
+  return isFlagOn("verifiedBadge") && !!school?.verified;
 }
 
 // One in-flight promise, shared across all callers.
@@ -106,7 +146,7 @@ export async function uniqueCities(stateCode) {
 }
 
 export function schoolStatus(school) {
-  if (school?.verified) return "Verified";
+  if (showVerified(school)) return "Verified";
   if (school?.claimed) return "Claimed";
   return "Unclaimed";
 }
@@ -175,13 +215,14 @@ export function filterSchools(schools, criteria = {}) {
 }
 
 /**
- * Verified schools first, then alphabetical.
+ * Default order: alphabetical. When the verifiedBadge flag is on, verified
+ * listings come first (verification is free and never bought).
  */
 export function sortDefault(schools) {
   return [...schools].sort((a, b) => {
-    if (!!b.verified - !!a.verified !== 0) {
-      return (b.verified ? 1 : 0) - (a.verified ? 1 : 0);
-    }
+    const va = showVerified(a) ? 1 : 0;
+    const vb = showVerified(b) ? 1 : 0;
+    if (vb - va !== 0) return vb - va;
     return (a.name || '').localeCompare(b.name || '');
   });
 }

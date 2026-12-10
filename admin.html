@@ -303,11 +303,35 @@
             <input type="text" id="f-enrollment" aria-label="Enrollment" placeholder="250 students" />
           </div>
         </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="f-accred-src">Accreditation source <span class="field-hint">(required to show accreditation: web address or note)</span></label>
+            <input type="text" id="f-accred-src" placeholder="https://accreditor.org/directory/..." />
+          </div>
+          <div class="field">
+            <label for="f-accred-checked">Accreditation checked on</label>
+            <input type="date" id="f-accred-checked" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="f-source">Listing source <span class="field-hint">(where the listing details came from)</span></label>
+            <input type="text" id="f-source" placeholder="School website / School submission via /add-school" />
+          </div>
+          <div class="field">
+            <label for="f-source-url">Listing source web address</label>
+            <input type="url" id="f-source-url" placeholder="https://school.org/about" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-last-checked">Listing last checked on</label>
+          <input type="date" id="f-last-checked" />
+        </div>
         <div class="field">
           <label>Verified listing?</label>
           <select id="f-verified" aria-label="Verified listing">
             <option value="false">No</option>
-            <option value="true">Yes — show verified badge</option>
+            <option value="true">Yes — verified (badge hidden on the site until the claim flow launches)</option>
           </select>
         </div>
         <button class="btn-publish" id="publishBtn" onclick="publishSchool()">Publish School</button>
@@ -544,6 +568,11 @@
     document.getElementById('f-email').value      = s.email       || '';
     document.getElementById('f-accred').value     = s.accreditation || '';
     document.getElementById('f-enrollment').value = s.enrollment  || '';
+    document.getElementById('f-accred-src').value     = s.accreditation_source  || '';
+    document.getElementById('f-accred-checked').value = s.accreditation_checked || '';
+    document.getElementById('f-source').value         = s.source       || '';
+    document.getElementById('f-source-url').value     = s.source_url   || '';
+    document.getElementById('f-last-checked').value   = s.last_checked || '';
     document.getElementById('f-verified').value   = s.verified ? 'true' : 'false';
     document.getElementById('f-id').readOnly      = true;
 
@@ -678,8 +707,20 @@
       email:         document.getElementById('f-email').value.trim() || null,
       accreditation: document.getElementById('f-accred').value.trim() || null,
       enrollment:    document.getElementById('f-enrollment').value.trim() || null,
+      accreditation_source:  document.getElementById('f-accred-src').value.trim() || null,
+      accreditation_checked: document.getElementById('f-accred-checked').value || null,
+      source:        document.getElementById('f-source').value.trim() || null,
+      source_url:    document.getElementById('f-source-url').value.trim() || null,
+      last_checked:  document.getElementById('f-last-checked').value || null,
       verified:      document.getElementById('f-verified').value === 'true',
     };
+
+    // Accreditation is only shown with a source (never guessed), so require one.
+    if (school.accreditation && !school.accreditation_source) {
+      msg.className = 'status-msg error';
+      msg.textContent = 'Add an accreditation source, or clear the accreditation field.';
+      return;
+    }
 
     if (!school.id || !school.name || !school.city || !school.state) {
       msg.className = 'status-msg error';
@@ -897,6 +938,8 @@
           photos     : photos,
           programs   : s.programs    || null,
           verified   : false,
+          source     : `School submission via /add-school (${String(s.created_at || '').slice(0, 10) || 'date unknown'})`,
+          last_checked: new Date().toISOString().slice(0, 10),
         }),
       });
       if (!publishRes.ok) {

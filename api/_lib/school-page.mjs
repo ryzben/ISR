@@ -39,17 +39,50 @@ export function schoolPhotos(school) {
     }));
 }
 
+// Accreditation is shown only when the listing records where it came from
+// (accreditation_source). It is never hard-coded or guessed from the description.
+// Keep in sync with normalizeSchool in assets/schools-data.js.
 export function normalizeSchool(school) {
   const description = String(school.description || "");
   const enrollment = description.match(/\b(?:serves|serving|with)\s+([\d,]+\+?)\s+students?\b/i);
-  const accreditation = description.match(/\b(?:accredited by|accreditation(?:s)?(?: include|:)?)[\s:]+(.+?)(?=,?\s+with\s+[\d,]+\+?\s+students?\b|[.;]|$)/i);
+  const accreditation = String(school.accreditation || "").trim();
+  const accreditationSource = String(school.accreditation_source || "").trim();
 
   return {
     ...school,
     enrollment: school.enrollment || (enrollment ? `${enrollment[1]} students` : ""),
-    accreditation: school.accreditation || accreditation?.[1]?.trim() ||
-      (school.id === "al-furqan-academy" ? "ICNEF, FCIS, CISNA" : ""),
+    accreditation: accreditation && accreditationSource ? accreditation : "",
+    accreditation_source: accreditation && accreditationSource ? accreditationSource : "",
   };
+}
+
+export const NOT_PROVIDED = "Not provided";
+
+// "Dec 8, 2026" from a date or timestamp string; "" if missing or invalid.
+export function formatDay(value) {
+  const day = String(value || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return "";
+  const d = new Date(`${day}T12:00:00Z`);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+// A source as HTML: a link when it is a web address, plain text otherwise.
+export function sourceHtml(source) {
+  const text = String(source || "").trim();
+  if (!text) return "";
+  if (!/^https?:\/\//i.test(text)) return escapeHtml(text);
+  const label = text.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  return `<a href="${escapeHtml(text)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+}
+
+// Accreditation row: the sourced value with its source and check date, or "Not provided".
+export function accreditationDetail(school) {
+  if (!school.accreditation) return detail("Accreditation", "");
+  const checked = formatDay(school.accreditation_checked);
+  const note = `Source: ${sourceHtml(school.accreditation_source)}${checked ? `, checked ${escapeHtml(checked)}` : ""}`;
+  return `<dt>Accreditation</dt><dd>${escapeHtml(school.accreditation)} <span class="muted small">(${note})</span></dd>`;
 }
 
 export const SITE = "https://www.islamicschoolreview.com";
@@ -146,21 +179,21 @@ export function pageTemplate({ title, description, canonical, content, robots: r
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/styles.css?v=20261116" />
+  <link rel="stylesheet" href="/assets/styles.css?v=bd30c8631e" />
   <style>
 ${LISTING_CSS}
   </style>
   ${FRAGMENT_LINK_FIX}
 </head>
 <body>
-<script src="/assets/site-chrome.js?v=20261130"></script>
+<script src="/assets/site-chrome.js?v=cbc2273b37"></script>
 <main id="main">
   <section class="section section--alt"><div class="container seo-content">
     ${content}
   </div></section>
 </main>
 <div id="site-footer"></div>
-<script src="/assets/main.js?v=20261002"></script>
+<script src="/assets/main.js?v=f3978bfb40"></script>
 </body>
 </html>
 `;
@@ -181,7 +214,7 @@ ${details.length ? `    ${details.join("\n    ")}\n` : ""}    <a class="btn btn-
 }
 
 export function detail(label, value) {
-  return `<dt>${escapeHtml(label)}</dt><dd>${value ? escapeHtml(value) : "Not listed"}</dd>`;
+  return `<dt>${escapeHtml(label)}</dt><dd>${value ? escapeHtml(value) : NOT_PROVIDED}</dd>`;
 }
 
 // Full /schools/<slug> page for one school record.
@@ -202,7 +235,7 @@ export function renderSchoolPage(school) {
     school.programs ? detail("Programs", school.programs) : "",
     detail("Tuition", school.tuition_range),
     detail("Enrollment", school.enrollment),
-    detail("Accreditation", school.accreditation),
+    accreditationDetail(school),
     school.address ? detail("Address", school.address) : "",
     school.phone ? detail("Phone", school.phone) : "",
     email ? `<dt>Email</dt><dd>${email}</dd>` : "",
