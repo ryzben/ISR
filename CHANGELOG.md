@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased — Parent journey audit fixes (`fix/audit-parent-journey`, not deployed)
+## 2026-12-09 — Homepage hero: School Finder story steps (`feat/hero-story-steps`)
+
+### Changed (homepage hero panel only)
+- One shared 10-second loop drives all panel motion. The map pin hops along the building tops and lands on the school house at about 4.0s with a small bounce. The house glows for about 2s, and the pin fades out from 9.0 to 9.6s. The pin path is computed from the layout so it never covers the row 01 label.
+- The school house now carries a "SCHOOL" label above the door.
+- A light runs down the dashed line, stopping at the center of rows 01–05 at 4.1, 5.2, 6.3, 7.4 and 8.5s (evenly spaced, then a hold on row 05 until the reset). A gold check pops in on each of rows 01–04 as the light reaches it. The active row is lightly highlighted and its label turns gold. Chips "6–8", "Quran" and "Hifz" turn gold in turn. The row 05 check pulses once. Everything resets at the end of the loop.
+- Step labels: "01 · Find schools near you", "02 · Choose the grade level", "03 · Pick your programs", "04 · Hear from parents", "05 · Your school, found" (one line each). The panel's screen-reader label lists the same steps.
+- Desktop: the hero's two columns are now 1fr / 1.22fr with a 40px gap (the headline stays on 3 lines at 1280–1440px). Tablet and mobile layouts are unchanged.
+- Row labels are brighter when idle (90% cream instead of 70%): contrast is at least 6.6:1 on every row, 5.6:1 under a row highlight (WCAG AA needs 4.5:1). The gold active color (at least 4.7:1) is unchanged.
+- Reduced motion: no motion or glow. The pin sits on the school, all checks and the selected chips are shown, the light is hidden, and labels keep their normal color.
+
+### Unchanged
+- Hero headline, intro text, search, popular links and colors.
+## 2026-12-09 — Parent journey audit fixes (`fix/audit-parent-journey`)
 
 ### Fixed
 - Homepage spacing: two sections on the same background no longer stack both paddings. The gap after "Browse schools by state" goes from 224px to 112px of padding (80px on tablet and phone), and the newsletter → partners gap from 184px to 112px. Boundaries where the background color changes keep their padding on each side.
@@ -71,7 +84,7 @@
 ### Not done (needs a decision)
 - Measurement (searches with no results, profile opens from search, website/phone clicks): the site has no analytics. Website and phone links carry `data-track` attributes, ready for whichever tool is chosen.
 
-## Unreleased — Verified badge behind a flag, accreditation sources (`feat/verified-accreditation`, not deployed)
+## 2026-12-09 — Verified badge behind a flag, accreditation sources (`feat/verified-accreditation`)
 
 - Verified badge, "Verified first" sort and similar-school ordering only while the `verifiedBadge` flag is on (off until the claim flow exists).
 - Accreditation shown only with `accreditation_source`; otherwise "Not provided". No guessing from descriptions, no hard-coded values.

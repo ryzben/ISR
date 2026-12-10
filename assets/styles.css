@@ -1219,29 +1219,102 @@ main:focus { outline: none; }
   .site-header .lang-toggle { display: none; }
 }
 
-/* ===== Homepage hero: School Finder Story panel ===== */
+/* ===== Homepage hero: School Finder Story panel =====
+   One shared 10s loop drives all motion (every animation below is 10s,
+   infinite, no delay; keyframe % = seconds x 10). Row centers (--y0..--y5)
+   and the pin's path (--pin-*, --p*) are measured from the layout by the
+   script after the panel in index.html, so the light, checks and pin line
+   up on any width. The fallbacks below match a typical desktop layout. */
 .hero__figure{width:100%;max-width:none;margin:0}
-.isr-story{position:relative;border-radius:28px;overflow:hidden;background:#0B3D26;box-shadow:0 40px 80px -40px rgba(11,61,38,.6);animation:isr-rise .9s .15s both}
-.isr-story__band{position:relative;height:64px;padding:10px 72px 10px 22px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(245,233,207,.12)}
+.isr-story{position:relative;border-radius:28px;overflow:hidden;background:#0B3D26;box-shadow:0 40px 80px -40px rgba(11,61,38,.6);animation:isr-rise .9s .15s both;
+  --y0:10px;--y1:48px;--y2:128px;--y3:192px;--y4:256px;--y5:322px;
+  --pin-left:calc(50% - 60px);--pin-top:18px;
+  --p0x:-198px;--p0y:18px;--p1x:-162px;--p1y:7px;--p2x:-119px;--p2y:14px;--p3x:-34px;--p3y:-6px;--p4y:-7px}
+.isr-story__band{position:relative;z-index:0;height:64px;padding:10px 72px 10px 22px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(245,233,207,.12)}
+/* Active-row highlight: under the row's content, over its background. */
+.isr-story__band::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.07);opacity:0;pointer-events:none}
+.isr-story__band--r1::before{animation:isr-hl1 10s linear infinite}
+.isr-story__band--r2::before{animation:isr-hl2 10s linear infinite}
+.isr-story__band--r3::before{animation:isr-hl3 10s linear infinite}
+.isr-story__band--r4::before{animation:isr-hl4 10s linear infinite}
 .isr-story__band--loc{height:96px;align-items:flex-start;background:linear-gradient(180deg,#0F5132,#0B3D26)}
-.isr-story__band--done{height:68px;justify-content:flex-start;gap:28px;padding-left:26px;border-bottom:0;background:linear-gradient(180deg,#E7B96A,#D9A24A)}
-.isr-story__lb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:rgba(245,233,207,.7)}
-.isr-story__city{position:absolute;left:22px;right:72px;bottom:12px;width:calc(100% - 94px);height:54px}
-.isr-story__pin{position:absolute;left:calc(50% - 38px);top:10px;width:26px;height:35px;animation:isr-drop 10s infinite}
+.isr-story__band--done{height:68px;justify-content:flex-start;gap:28px;padding-left:26px;border-bottom:0;background:linear-gradient(180deg,#E7B96A,#D9A24A);animation:isr-done 10s linear infinite}
+.isr-story__lb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:rgba(245,233,207,.9);white-space:nowrap;flex:none}
+.isr-story__band--r1 .isr-story__lb{animation:isr-lb1 10s linear infinite}
+.isr-story__band--r2 .isr-story__lb{animation:isr-lb2 10s linear infinite}
+.isr-story__band--r3 .isr-story__lb{animation:isr-lb3 10s linear infinite}
+.isr-story__band--r4 .isr-story__lb{animation:isr-lb4 10s linear infinite}
+.isr-story__city,.isr-story__house{position:absolute;left:22px;right:72px;bottom:12px;width:calc(100% - 94px);height:54px}
+.isr-story__house{animation:isr-glow 10s linear infinite}
+.isr-story__school{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:1.2px;fill:#123d2a}
+.isr-story__pin{position:absolute;z-index:1;left:var(--pin-left);top:var(--pin-top);width:26px;height:35px;transform-origin:50% 100%;animation:isr-pin 10s cubic-bezier(.45,.05,.35,1) infinite}
 .isr-story__pills{display:flex;gap:8px;flex-wrap:wrap}
 .isr-story__pill{padding:5px 11px;border-radius:999px;border:1px solid rgba(245,233,207,.35);color:#F5E9CF;font-size:12.5px;font-weight:600}
-.isr-story__pill.is-g{animation:isr-on 10s 2.2s infinite}.isr-story__pill.is-p0{animation:isr-on 10s 3.6s infinite}.isr-story__pill.is-p1{animation:isr-on 10s 3.9s infinite}
-.isr-story__wavebox{width:300px;height:34px}.isr-story__wave{animation:isr-wave 3s linear infinite}
+.isr-story__pill.is-g{animation:isr-on-g 10s linear infinite}
+.isr-story__pill.is-p0{animation:isr-on-p0 10s linear infinite}
+.isr-story__pill.is-p1{animation:isr-on-p1 10s linear infinite}
+.isr-story__wavebox{width:300px;height:34px;flex:0 1 300px;min-width:0}.isr-story__wave{animation:isr-wave 10s linear infinite}
 .isr-story__check{position:relative;width:46px;height:46px;flex:none}
-.isr-story__ring{position:absolute;inset:0;border-radius:50%;border:2px solid #0B3D26;animation:isr-ring 2s ease-out infinite}
-.isr-story__dot{position:absolute;inset:0;border-radius:50%;background:#0B3D26;display:flex;align-items:center;justify-content:center}
-.isr-story__line{position:absolute;right:40px;top:0;bottom:0;border-left:2px dashed rgba(245,233,207,.35)}
-.isr-story__probe{position:absolute;right:33px;width:16px;height:16px;border-radius:50%;background:#FFF4E0;box-shadow:0 0 0 6px rgba(255,244,224,.2),0 0 24px #FFD98A;animation:isr-probe 10s linear infinite}
+.isr-story__ring{position:absolute;inset:0;border-radius:50%;border:2px solid #0B3D26;opacity:0;animation:isr-ring 10s ease-out infinite}
+.isr-story__dot{position:absolute;inset:0;border-radius:50%;background:#0B3D26;display:flex;align-items:center;justify-content:center;animation:isr-pulse 10s ease-in-out infinite}
+.isr-story__line{position:absolute;z-index:1;right:40px;top:0;bottom:0;border-left:2px dashed rgba(245,233,207,.35)}
+/* Row checks: centered on the dashed line (line center = 41px from the right edge). */
+.isr-story__tick{position:absolute;z-index:2;right:30px;width:22px;height:22px;border-radius:50%;background:rgb(231,185,106);color:#0B3D26;font-size:13px;font-weight:800;line-height:22px;text-align:center;opacity:0;transform:scale(.4)}
+.isr-story__tick--1{top:calc(var(--y1) - 11px);animation:isr-tick1 10s linear infinite}
+.isr-story__tick--2{top:calc(var(--y2) - 11px);animation:isr-tick2 10s linear infinite}
+.isr-story__tick--3{top:calc(var(--y3) - 11px);animation:isr-tick3 10s linear infinite}
+.isr-story__tick--4{top:calc(var(--y4) - 11px);animation:isr-tick4 10s linear infinite}
+/* The light sits on top of the checks. */
+.isr-story__probe{position:absolute;z-index:3;right:33px;top:calc(var(--y0) - 8px);width:16px;height:16px;border-radius:50%;background:#FFF4E0;box-shadow:0 0 0 6px rgba(255,244,224,.2),0 0 24px #FFD98A;opacity:0;animation:isr-probe 10s ease-in-out infinite}
 @keyframes isr-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes isr-probe{0%{top:6%;opacity:0}5%{opacity:1}88%{top:90%;opacity:1}100%{top:90%;opacity:0}}
-@keyframes isr-drop{0%,4%{transform:translateY(-60px);opacity:0}10%{transform:translateY(0);opacity:1}13%{transform:translateY(-8px)}16%,92%{transform:translateY(0);opacity:1}100%{opacity:0}}
-@keyframes isr-on{0%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}6%,90%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
-@keyframes isr-wave{from{transform:translateX(0)}to{transform:translateX(-120px)}}
-@keyframes isr-ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.7);opacity:0}}
-@media (max-width:640px){.isr-story__band{height:auto;min-height:64px;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 60px 12px 18px}.isr-story__band--loc{height:110px}.isr-story__band--done{flex-direction:row;align-items:center;gap:28px}.isr-story__wavebox{width:100%}}
-@media (prefers-reduced-motion:reduce){.isr-story,.isr-story *{animation:none!important}.isr-story__pin{opacity:1}.isr-story__probe{display:none}}
+/* Pin: hops along the building tops (small), lifts, grows and lands on the school at 4.0s. */
+@keyframes isr-pin{
+  0%{transform:translate(var(--p0x),var(--p0y)) scale(.75);opacity:0}
+  4%,9%{transform:translate(var(--p0x),var(--p0y)) scale(.75);opacity:1}
+  15%,19%{transform:translate(var(--p1x),var(--p1y)) scale(.75);opacity:1}
+  25%,29%{transform:translate(var(--p2x),var(--p2y)) scale(.75);opacity:1}
+  35%{transform:translate(var(--p3x),var(--p3y)) scale(.88);opacity:1}
+  40%{transform:translate(0,0) scale(1);opacity:1}
+  43%{transform:translate(0,var(--p4y)) scale(1);opacity:1}
+  46%,90%{transform:translate(0,0) scale(1);opacity:1}
+  96%,100%{transform:translate(0,0) scale(1);opacity:0}}
+@keyframes isr-glow{0%,39%,61%,100%{filter:none}42%,58%{filter:drop-shadow(0 0 10px rgba(240,190,90,.95)) brightness(1.08)}}
+/* Light: fades in at the top, reaches each row center at 4.1 / 5.4 / 6.9 / 8.1 / 8.5s, fades out 9.0–9.5s. */
+@keyframes isr-probe{
+  0%{top:calc(var(--y0) - 8px);opacity:0}
+  3%{top:calc(var(--y0) - 8px);opacity:1}
+  41%,44%{top:calc(var(--y1) - 8px);opacity:1}
+  52%,55%{top:calc(var(--y2) - 8px);opacity:1}
+  63%,66%{top:calc(var(--y3) - 8px);opacity:1}
+  74%,77%{top:calc(var(--y4) - 8px);opacity:1}
+  85%,90%{top:calc(var(--y5) - 8px);opacity:1}
+  95%,100%{top:calc(var(--y5) - 8px);opacity:0}}
+@keyframes isr-tick1{0%,41%{opacity:0;transform:scale(.4)}42.5%{opacity:1;transform:scale(1.15)}44%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes isr-tick2{0%,52%{opacity:0;transform:scale(.4)}53.5%{opacity:1;transform:scale(1.15)}55%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes isr-tick3{0%,63%{opacity:0;transform:scale(.4)}64.5%{opacity:1;transform:scale(1.15)}66%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes isr-tick4{0%,74%{opacity:0;transform:scale(.4)}75.5%{opacity:1;transform:scale(1.15)}77%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes isr-hl1{0%,2%{opacity:0}4%,40%{opacity:1}42%,100%{opacity:0}}
+@keyframes isr-hl2{0%,43%{opacity:0}44.5%,52%{opacity:1}53.5%,100%{opacity:0}}
+@keyframes isr-hl3{0%,55%{opacity:0}56.5%,63%{opacity:1}64.5%,100%{opacity:0}}
+@keyframes isr-hl4{0%,65%{opacity:0}66.5%,74%{opacity:1}75.5%,100%{opacity:0}}
+@keyframes isr-lb1{0%,2%,50.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}3.5%,49%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb2{0%,43%,61.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}44.5%,60%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb3{0%,55%,72.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}56.5%,71%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb4{0%,65%,83.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}66.5%,82%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-on-g{0%,47%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}48.5%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
+@keyframes isr-on-p0{0%,57%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}58.5%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
+@keyframes isr-on-p1{0%,59.5%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}61%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
+@keyframes isr-wave{from{transform:translateX(0)}to{transform:translateX(-360px)}}
+@keyframes isr-ring{0%,84.5%{transform:scale(.6);opacity:0}85%{transform:scale(.6);opacity:.9}95%,100%{transform:scale(1.7);opacity:0}}
+@keyframes isr-pulse{0%,84.5%,89%,100%{transform:scale(1)}86.5%{transform:scale(1.18)}}
+@keyframes isr-done{0%,84.5%,95%,100%{filter:none}86%,92%{filter:brightness(1.08)}}
+@media (max-width:640px){.isr-story__band{height:auto;min-height:64px;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 60px 12px 18px}.isr-story__band--loc{height:110px}.isr-story__band--done{flex-direction:row;align-items:center;gap:28px}.isr-story__wavebox{width:100%;flex:none}}
+/* Reduced motion: the finished state, still. Pin on the school, all checks
+   shown, chips selected, no light, glow or label color change. */
+@media (prefers-reduced-motion:reduce){
+  .isr-story,.isr-story *,.isr-story__band::before{animation:none!important}
+  .isr-story__pin{opacity:1;transform:none}
+  .isr-story__tick{opacity:1;transform:none}
+  .isr-story__probe{display:none}
+  .isr-story__ring{opacity:0}
+  .isr-story__pill.is-g,.isr-story__pill.is-p0,.isr-story__pill.is-p1{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
