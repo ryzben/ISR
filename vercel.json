@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/generate-seo-pages.mjs",
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
@@ -144,6 +145,9 @@
   "functions": {
     "api/school-page.mjs": {
       "includeFiles": "school.html"
+    },
+    "api/seo-page.mjs": {
+      "includeFiles": "404.html"
     }
   }
 }

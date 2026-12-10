@@ -1,0 +1,20 @@
+# Changelog
+
+## 2026-12-09 — Automatic state and city pages (`fix/auto-state-city-pages`)
+
+### Added
+- `assets/us-states.js`: the one list of all 50 states + DC (code, full name, slug, and state-page title, meta description and breadcrumb). Used by the server templates, the build script, the directory, the school profile and the homepage.
+- Build step: `vercel.json` `buildCommand` runs `scripts/generate-seo-pages.mjs` on every deploy. It reads every school from Supabase, lists the state and city pages that exist, and bakes the directory's "Browse by state" list and state count. No hard-coded state or city lists.
+- `/states/massachusetts` and `/states/ma` redirect (301) to `/states/MA`.
+- Migration 08 (not yet run): debounced Vercel rebuild when the `schools` table changes (trigger + `pg_cron` + `pg_net`, hook URL in Supabase Vault). Setup steps are in the README.
+- `tests/state-city-pages.test.mjs`.
+
+### Fixed
+- The school profile breadcrumb showed "MA" instead of "Massachusetts" (the profile page had a 6-state name list). Profile titles and social titles now use the full state name, matching the server-rendered title.
+- Directory: the intro named only 6 states. The baked "Browse by state" list missed MA, NV, VA and WY. Search text only recognized 5 states ("Cambridge, MA" now selects Massachusetts).
+- Homepage: state names for MA, NV and WY showed as codes.
+- "Similar schools": when no other school is in the same state, the rail now shows the most recent listings, headed "Other schools on ISR", instead of "No similar schools listed yet."
+- A state or city with no schools (e.g. `/states/OH`) now shows the site's normal 404 page.
+
+### Unchanged
+- State, city and school pages and `sitemap.xml` are still rendered live from Supabase. Existing pages (Florida, Texas and all others) render byte-for-byte the same, and the 60-word noindex rule is the same. No visual design changes.

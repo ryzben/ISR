@@ -140,7 +140,8 @@ islamicschoolreview/
 │   ├── school-page.mjs           # Renders /schools/<slug> on request from Supabase
 │   ├── seo-page.mjs              # Renders /states/<ST>, /cities/<ST>/<city>, /sitemap.xml on request
 │   └── _lib/                     # Shared templates (school-page.mjs), Supabase reads (data.mjs), headers (http.mjs)
-├── scripts/generate-seo-pages.mjs # Only refreshes the crawler copy of "Browse by state" in directory.html
+├── scripts/generate-seo-pages.mjs # Build step (vercel.json buildCommand): lists state/city pages, bakes directory.html's state list
+├── assets/us-states.js           # The one list of 50 states + DC: code, name, slug, state-page data
 ├── claim.html                    # Claim Your School form → Formspree + verified badge
 ├── jobs.html                     # Jobs board waitlist page (full launch Q3 2026)
 ├── signin.html                   # Sign in + forgot password (Supabase recover endpoint)
@@ -262,7 +263,19 @@ User-specific data protected by RLS — each user can only read/write their own 
 - Found: `200`, edge-cached 60 s (`s-maxage=60, stale-while-revalidate=60`). Unknown or malformed: real `404`, `no-store`, so a URL that 404'd before publishing works the moment the school is published
 - If Supabase is down they fall back to `/data/schools.json`, then a `503`
 - Pages under 60 words get `noindex` and are left out of the sitemap (unchanged rule). Sitemap `lastmod` = newest `updated_at` of the school(s) on the page
-- Publishing never needs a redeploy. `node scripts/generate-seo-pages.mjs` now only refreshes the "Browse by state" block baked into `directory.html` for crawlers; the directory rebuilds that list from live data in the browser anyway
+- Publishing never needs a redeploy. State and city pages exist **only while they have at least one school**: a state or city with none has no page (normal `404.html`), no link, no directory entry and no sitemap entry. `/states/massachusetts` and `/states/ma` 301 to `/states/MA`
+- State names, slugs and page data (title, meta, breadcrumb) for all 50 states + DC live in `assets/us-states.js`. Every page uses it (server templates, directory, profile, homepage). Don't add another state list anywhere
+- `node scripts/generate-seo-pages.mjs` runs on every Vercel build (`buildCommand` in `vercel.json`). It reads every school from Supabase, prints the state/city pages that exist (index/noindex) and the sitemap size, and bakes the "Browse by state" list and state count into `directory.html` for crawlers and no-JS visitors. `--check` prints without writing. If Supabase is unreachable on Vercel the build continues with the committed copy
+
+### Automatic rebuild when schools change (migration 08)
+A change to `schools` (insert, update, delete) triggers a Vercel build, debounced: the hook is called once edits have been quiet for 2 minutes (or 10 minutes after the first change if edits keep coming), and at most once every 5 minutes. The trigger only marks "rebuild wanted"; a `pg_cron` job makes the call with `pg_net`, so saving a school is never slowed by Vercel. A plain Dashboard "Database Webhook" would fire once per row with no debouncing, which is why this is SQL.
+
+Setup (owner, once):
+1. **Vercel**: Project → Settings → Git → Deploy Hooks → create a hook named `supabase-schools` for branch `main`. Copy the URL. It is a secret: anyone with it can trigger builds. Never commit it.
+2. **Supabase (staging first, then production)**: Project Settings → Vault → Add new secret, name `vercel_deploy_hook_url`, value = the hook URL.
+3. SQL Editor: run `supabase-migration-08-auto-rebuild.sql`, then `supabase-migration-08-checks.sql` (every row PASS).
+4. Test: edit any school in /admin; within about 3 minutes a new deployment appears in Vercel → Deployments. Status: `SELECT * FROM private.site_rebuild_state;`
+5. To stop it: `supabase-migration-08-rollback.sql`. To rotate the URL: delete the hook in Vercel, create a new one, update the Vault secret.
 
 ### Reviews (`school.html` + `write-review.html`)
 - Each school detail page loads reviews from Supabase and shows avg rating
