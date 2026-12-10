@@ -124,8 +124,17 @@ test(".vercelignore keeps SQL, docs, prototypes, archives, scripts and tests out
   }
 });
 
-test("there is exactly one CLAUDE.md, at the repo root", () => {
-  const out = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "*CLAUDE.md"], { cwd: ROOT }).toString().trim();
-  const present = out.split(/\r?\n/).filter(Boolean).filter((f) => existsSync(at(f)));
-  assert.deepEqual(present, ["CLAUDE.md"]);
+// CLAUDE.md holds private working notes, so it is kept out of git (.gitignore)
+// and only exists on the owner's machine. Where it is missing (a fresh clone,
+// CI) this check is skipped rather than failed.
+test("there is exactly one CLAUDE.md, at the repo root, and git never tracks it", (t) => {
+  if (!existsSync(at("CLAUDE.md"))) {
+    t.skip("CLAUDE.md is not present (it is private and gitignored); nothing to check here");
+    return;
+  }
+  const git = (...args) => execFileSync("git", args, { cwd: ROOT }).toString().split(/\r?\n/).filter(Boolean);
+  // The root copy is ignored, so any CLAUDE.md git still sees (tracked or
+  // untracked) is a stray second copy.
+  assert.deepEqual(git("ls-files", "--cached", "--others", "--exclude-standard", "*CLAUDE.md").filter((f) => existsSync(at(f))), []);
+  assert.deepEqual(git("check-ignore", "CLAUDE.md"), ["CLAUDE.md"], "CLAUDE.md must be in .gitignore");
 });
