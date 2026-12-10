@@ -11,6 +11,7 @@
 // with a retry, and "Browse by state" keeps the state list baked in at build time.
 import "../../assets/feature-flags.js";
 import core from "../../assets/school-core.js";
+import { renderHomeMap } from "./us-map.mjs";
 
 export { core };
 const SITE = "https://www.islamicschoolreview.com";
@@ -113,23 +114,9 @@ function fillFeaturedCard(html, s, ratings) {
   return html;
 }
 
-// Pins on the homepage map, one per state with listings (positions are
-// approximate on the stylized outline).
-const PIN_POSITIONS = {
-  AL: [66, 62], AK: [12, 80], AZ: [24, 60], AR: [55, 58], CA: [12, 52], CO: [33, 46], CT: [86, 35], DE: [82, 44],
-  DC: [79, 46], FL: [72, 72], GA: [70, 62], HI: [22, 84], ID: [22, 30], IL: [59, 44], IN: [63, 44], IA: [52, 38],
-  KS: [45, 50], KY: [65, 50], LA: [55, 68], ME: [90, 24], MD: [80, 45], MA: [87, 32], MI: [63, 34], MN: [51, 28],
-  MS: [60, 64], MO: [54, 49], MT: [30, 26], NE: [44, 40], NV: [17, 44], NH: [87, 28], NJ: [83, 40], NM: [31, 60],
-  NY: [80, 32], NC: [76, 54], ND: [43, 26], OH: [68, 42], OK: [46, 58], OR: [13, 30], PA: [77, 38], RI: [88, 34],
-  SC: [74, 58], SD: [43, 33], TN: [64, 55], TX: [42, 68], UT: [25, 46], VT: [85, 26], VA: [77, 49], WA: [15, 20],
-  WV: [72, 46], WI: [57, 31], WY: [31, 35],
-};
-
-export function renderHomePins(schools) {
-  return core.stateLinks(schools).map((s) => {
-    const [left, top] = PIN_POSITIONS[s.code] || [50, 50];
-    return `<a class="map-pin" href="${s.href}" style="left: ${left}%; top: ${top}%;" title="${core.esc(s.name)}: ${s.count} school${s.count === 1 ? "" : "s"}" aria-label="${core.esc(s.name)}: ${s.count} school${s.count === 1 ? "" : "s"}">${s.count}</a>`;
-  }).join("\n      ");
+// Homepage state map: real US outline, one pin per state with listings.
+export function renderHomeMapFor(schools) {
+  return renderHomeMap(core.stateLinks(schools), core.esc);
 }
 
 // data: { schools, ratings } on success, or null when schools couldn't load.
@@ -149,7 +136,7 @@ export function renderHome(template, data) {
   html = fillAttrText(html, "data-state-count", fmt(st.stateCount));
   html = fillAttrText(html, "data-state-codes", core.esc(st.states.map(core.stateName).join(" · ")));
   html = fill(html, "stateLinks", core.stateLinksList(schools));
-  html = fill(html, "mapPins", renderHomePins(schools));
+  html = fill(html, "mapStage", renderHomeMapFor(schools));
 
   // Hero search options (values only; the hero's wording and layout are untouched).
   const stateOptions = st.states.map((code) => `<option value="${code}">${core.esc(core.stateName(code))}</option>`).join("");
