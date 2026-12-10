@@ -1284,26 +1284,26 @@ main:focus { outline: none; }
   0%{top:calc(var(--y0) - 8px);opacity:0}
   3%{top:calc(var(--y0) - 8px);opacity:1}
   41%,44%{top:calc(var(--y1) - 8px);opacity:1}
-  54%,58%{top:calc(var(--y2) - 8px);opacity:1}
-  69%,72%{top:calc(var(--y3) - 8px);opacity:1}
-  81%,82.5%{top:calc(var(--y4) - 8px);opacity:1}
+  52%,55%{top:calc(var(--y2) - 8px);opacity:1}
+  63%,66%{top:calc(var(--y3) - 8px);opacity:1}
+  74%,77%{top:calc(var(--y4) - 8px);opacity:1}
   85%,90%{top:calc(var(--y5) - 8px);opacity:1}
   95%,100%{top:calc(var(--y5) - 8px);opacity:0}}
 @keyframes isr-tick1{0%,41%{opacity:0;transform:scale(.4)}42.5%{opacity:1;transform:scale(1.15)}44%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
-@keyframes isr-tick2{0%,54%{opacity:0;transform:scale(.4)}55.5%{opacity:1;transform:scale(1.15)}57%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
-@keyframes isr-tick3{0%,69%{opacity:0;transform:scale(.4)}70.5%{opacity:1;transform:scale(1.15)}72%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
-@keyframes isr-tick4{0%,81%{opacity:0;transform:scale(.4)}82.5%{opacity:1;transform:scale(1.15)}84%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes isr-tick2{0%,52%{opacity:0;transform:scale(.4)}53.5%{opacity:1;transform:scale(1.15)}55%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes isr-tick3{0%,63%{opacity:0;transform:scale(.4)}64.5%{opacity:1;transform:scale(1.15)}66%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
+@keyframes isr-tick4{0%,74%{opacity:0;transform:scale(.4)}75.5%{opacity:1;transform:scale(1.15)}77%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
 @keyframes isr-hl1{0%,2%{opacity:0}4%,40%{opacity:1}42%,100%{opacity:0}}
-@keyframes isr-hl2{0%,43%{opacity:0}44.5%,54%{opacity:1}55.5%,100%{opacity:0}}
-@keyframes isr-hl3{0%,57%{opacity:0}58.5%,69%{opacity:1}70.5%,100%{opacity:0}}
-@keyframes isr-hl4{0%,71%{opacity:0}72.5%,81%{opacity:1}82.5%,100%{opacity:0}}
+@keyframes isr-hl2{0%,43%{opacity:0}44.5%,52%{opacity:1}53.5%,100%{opacity:0}}
+@keyframes isr-hl3{0%,55%{opacity:0}56.5%,63%{opacity:1}64.5%,100%{opacity:0}}
+@keyframes isr-hl4{0%,65%{opacity:0}66.5%,74%{opacity:1}75.5%,100%{opacity:0}}
 @keyframes isr-lb1{0%,2%,50.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}3.5%,49%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
-@keyframes isr-lb2{0%,43%,63.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}44.5%,62%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
-@keyframes isr-lb3{0%,57%,78.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}58.5%,77%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
-@keyframes isr-lb4{0%,71%,90.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}72.5%,89%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb2{0%,43%,61.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}44.5%,60%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb3{0%,55%,72.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}56.5%,71%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb4{0%,65%,83.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}66.5%,82%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
 @keyframes isr-on-g{0%,47%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}48.5%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
-@keyframes isr-on-p0{0%,60%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}61.5%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
-@keyframes isr-on-p1{0%,63.5%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}65%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
+@keyframes isr-on-p0{0%,57%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}58.5%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
+@keyframes isr-on-p1{0%,59.5%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}61%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
 @keyframes isr-wave{from{transform:translateX(0)}to{transform:translateX(-360px)}}
 @keyframes isr-ring{0%,84.5%{transform:scale(.6);opacity:0}85%{transform:scale(.6);opacity:.9}95%,100%{transform:scale(1.7);opacity:0}}
 @keyframes isr-pulse{0%,84.5%,89%,100%{transform:scale(1)}86.5%{transform:scale(1.18)}}
