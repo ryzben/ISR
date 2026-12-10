@@ -6,6 +6,10 @@
 // file with no package.json "type", which only loads on Node versions that
 // auto-detect ESM. The three helpers below are copies; keep them in sync with
 // assets/schools-data.js.
+//
+// State names, slugs and state-page data come from assets/us-states.js, the one
+// shared list (a plain script, so it loads in Node and in the browser alike).
+import usStates from "../../assets/us-states.js";
 
 export function schoolSlug(value) {
   return String(value ?? "")
@@ -87,20 +91,21 @@ export function accreditationDetail(school) {
 
 export const SITE = "https://www.islamicschoolreview.com";
 export const MIN_INDEXABLE_WORDS = 60;
-// All 50 states + DC (keep in sync with the copy in directory.html).
-export const STATE_NAMES = {
-  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
-  CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia",
-  FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois",
-  IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana",
-  ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
-  MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada",
-  NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York",
-  NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon",
-  PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
-  TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia",
-  WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
-};
+// All 50 states + DC, from the shared list in assets/us-states.js.
+export const US_STATES = usStates;
+export const STATE_NAMES = usStates.names;
+
+// A school's state as a two-letter code ("ma", "Massachusetts" -> "MA"), or ""
+// if it isn't one of the 50 states + DC.
+export function stateCodeOf(school) {
+  return usStates.code(school?.state);
+}
+
+// Full state name for display; falls back to the stored value.
+function stateNameOf(school) {
+  const code = stateCodeOf(school);
+  return code ? usStates.name(code) : String(school?.state || "");
+}
 
 export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -221,8 +226,11 @@ export function detail(label, value) {
 // Returns { html, canonical, indexable } so the generator can build the sitemap.
 export function renderSchoolPage(school) {
   const id = schoolSlug(school.id);
-  const location = [school.city, STATE_NAMES[school.state] || school.state].filter(Boolean).join(", ");
+  const location = [school.city, stateNameOf(school)].filter(Boolean).join(", ");
   const canonical = `/schools/${id}`;
+  // State and city pages exist only for the 50 states + DC, so only those are linked.
+  const stateCode = stateCodeOf(school);
+  const cityPath = stateCode && schoolSlug(school.city) ? `/cities/${stateCode}/${schoolSlug(school.city)}` : "";
   const website = /^https?:\/\//i.test(school.website || "")
     ? `<a href="${escapeHtml(school.website)}" target="_blank" rel="noopener noreferrer">${escapeHtml(school.website.replace(/^https?:\/\//i, ""))}</a>`
     : "";
@@ -250,10 +258,10 @@ export function renderSchoolPage(school) {
     </ul>`
     : "";
   const actions = [
-    school.city && school.state ? `<a class="btn btn--ghost" href="/cities/${escapeHtml(String(school.state).toUpperCase())}/${schoolSlug(school.city)}">More schools in ${escapeHtml(school.city)}</a>` : "",
+    cityPath ? `<a class="btn btn--ghost" href="${cityPath}">More schools in ${escapeHtml(school.city)}</a>` : "",
     `<a class="btn btn--primary" href="/claim?school_id=${encodeURIComponent(school.id)}&amp;school_name=${encodeURIComponent(school.name)}">Request a listing claim</a>`,
   ].filter(Boolean).join("\n      ");
-  const content = `<div class="breadcrumbs"><a href="/">Home</a> · <a href="/directory">Directory</a>${school.state ? ` · <a href="/states/${escapeHtml(String(school.state).toUpperCase())}">${escapeHtml(STATE_NAMES[school.state] || school.state)}</a>` : ""}  ${school.city && school.state ? ` · <a href="/cities/${escapeHtml(String(school.state).toUpperCase())}/${schoolSlug(school.city)}">${escapeHtml(school.city)}</a>` : ""}</div>
+  const content = `<div class="breadcrumbs"><a href="/">Home</a> · <a href="/directory">Directory</a>${stateCode ? ` · <a href="/states/${stateCode}">${escapeHtml(usStates.name(stateCode))}</a>` : ""}  ${cityPath ? ` · <a href="${cityPath}">${escapeHtml(school.city)}</a>` : ""}</div>
     <span class="eyebrow">School listing</span>
     <h1>${escapeHtml(school.name)}</h1>
     <p class="lede">${escapeHtml(location || "Islamic school listing")}. Listing details may change; confirm current information directly with the school.</p>
@@ -291,7 +299,7 @@ export function renderProfilePage(school, template) {
   }
   const listing = renderSchoolPage(school);
   const id = schoolSlug(school.id);
-  const location = [school.city, STATE_NAMES[school.state] || school.state].filter(Boolean).join(", ");
+  const location = [school.city, stateNameOf(school)].filter(Boolean).join(", ");
   const url = `${SITE}/schools/${id}`;
   const title = `${school.name} in ${location || "the United States"} | Islamic School Review`;
   const description = school.description
@@ -382,14 +390,15 @@ export const CORE_SITEMAP_PATHS = [
   "/add-school", "/privacy", "/terms",
 ];
 
-// Group schools by state and by "STATE/city-slug". The first spelling of a
-// city wins when two rows differ only in case/spacing (e.g. "Jacksonville ").
+// Only the 50 states + DC get pages, and only while they have a school: a
+// state or city with no school is absent from these maps, so it has no page,
+// no link and no sitemap entry. "ma", " MA" and "Massachusetts" all count as MA.
 export function groupSchools(schools) {
   const byState = new Map();
   const byCity = new Map();
   for (const school of schools) {
-    if (!school.state) continue;
-    const state = String(school.state).trim().toUpperCase();
+    const state = stateCodeOf(school);
+    if (!state) continue;
     if (!byState.has(state)) byState.set(state, []);
     byState.get(state).push(school);
     const city = String(school.city || "").trim();
@@ -402,26 +411,43 @@ export function groupSchools(schools) {
   return { byState, byCity };
 }
 
+// Schools whose state isn't one of the 50 states + DC (so they appear on no
+// state or city page). The build script reports them.
+export function schoolsWithoutStatePage(schools) {
+  return schools.filter((school) => !stateCodeOf(school));
+}
+
 const byName = (a, b) => String(a.name).localeCompare(String(b.name));
 
+// "Home · Directory · Florida": every item links except the last (the current page).
+function renderBreadcrumb(items) {
+  const parts = items.map((item, i) => (i === items.length - 1
+    ? `<span>${escapeHtml(item.label)}</span>`
+    : `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`));
+  return `<div class="breadcrumbs">${parts.join(" · ")}</div>`;
+}
+
+// Page data (name, path, title, description, heading, breadcrumb) for every
+// state is ready in assets/us-states.js; the page is built only when the state
+// has at least one school.
 export function renderStatePage(state, groups) {
   const records = groups.byState.get(state);
-  if (!records) return null;
-  const stateName = STATE_NAMES[state] || state;
+  const info = usStates.get(state);
+  if (!records?.length || !info || info.code !== state) return null;
   const cities = [...groups.byCity.values()].filter((item) => item.state === state)
     .sort((a, b) => a.city.localeCompare(b.city));
   const cityLinks = cities.map((item) => `<li><a href="/cities/${state}/${schoolSlug(item.city)}">${escapeHtml(item.city)}</a></li>`).join("");
   const schoolLinks = records.slice().sort(byName).map(schoolCard).join("");
-  const canonical = `/states/${state}`;
-  const content = `<div class="breadcrumbs"><a href="/">Home</a> · <a href="/directory">Directory</a> · <span>${escapeHtml(stateName)}</span></div>
+  const canonical = info.path;
+  const content = `${renderBreadcrumb(info.breadcrumb)}
     <span class="eyebrow">Browse by state</span>
-    <h1>Islamic schools in ${escapeHtml(stateName)}</h1>
+    <h1>${escapeHtml(info.heading)}</h1>
     <p class="lede">Browse school listings by city. Listing information may change; confirm current details directly with each school.</p>
     ${cityLinks ? `<h2>Cities</h2><ul class="seo-list">${cityLinks}</ul>` : ""}
     <h2>School listings</h2><div class="seo-list">${schoolLinks}</div>`;
   const html = pageTemplate({
-    title: `Islamic schools in ${stateName} | Islamic School Review`,
-    description: `Browse Islamic school listings in ${stateName} by city and available school details.`,
+    title: info.title,
+    description: info.description,
     canonical,
     content,
   });
@@ -430,11 +456,12 @@ export function renderStatePage(state, groups) {
 
 export function renderCityPage(key, groups) {
   const item = groups.byCity.get(key);
-  if (!item) return null;
-  const stateName = STATE_NAMES[item.state] || item.state;
+  if (!item?.schools.length) return null;
+  const info = usStates.get(item.state);
+  const stateName = info.name;
   const canonical = `/cities/${key}`;
   const schoolLinks = item.schools.slice().sort(byName).map(schoolCard).join("");
-  const content = `<div class="breadcrumbs"><a href="/">Home</a> · <a href="/directory">Directory</a> · <a href="/states/${item.state}">${escapeHtml(stateName)}</a> · <span>${escapeHtml(item.city)}</span></div>
+  const content = `${renderBreadcrumb([...info.breadcrumb, { label: item.city, href: canonical }])}
     <span class="eyebrow">Browse by city</span>
     <h1>Islamic schools in ${escapeHtml(item.city)}, ${escapeHtml(stateName)}</h1>
     <p class="lede">Browse school listings in ${escapeHtml(item.city)}. Listing information may change; confirm current details directly with each school.</p>
@@ -448,25 +475,38 @@ export function renderCityPage(key, groups) {
   return { html, canonical, indexable: contentWordCount(content) >= MIN_INDEXABLE_WORDS };
 }
 
+// Every state and city page that exists right now (states and cities with at
+// least one school), with whether it is indexable. Used by the sitemap and the
+// build script, so both always agree with what /states and /cities serve.
+export function listSeoPages(schools) {
+  const groups = groupSchools(schools);
+  const day = (value) => (value ? String(value).slice(0, 10) : "");
+  const newest = (rows) => rows.map((s) => day(s.updated_at || s.created_at)).sort().pop() || "";
+  const states = [...groups.byState.keys()].sort().map((state) => {
+    const page = renderStatePage(state, groups);
+    const rows = groups.byState.get(state);
+    return { kind: "state", state, name: usStates.name(state), url: page.canonical, indexable: page.indexable, schools: rows.length, lastmod: newest(rows) };
+  });
+  const cities = [...groups.byCity.keys()].sort().map((key) => {
+    const page = renderCityPage(key, groups);
+    const item = groups.byCity.get(key);
+    return { kind: "city", state: item.state, city: item.city, url: page.canonical, indexable: page.indexable, schools: item.schools.length, lastmod: newest(item.schools) };
+  });
+  return { groups, states, cities, newest };
+}
+
 // Pages with fewer than MIN_INDEXABLE_WORDS words are noindex and left out.
 // lastmod is the newest updated_at of the school(s) on that page; the core
 // pages have no reliable date, so they carry none.
 export function renderSitemap(schools) {
-  const groups = groupSchools(schools);
-  const day = (value) => (value ? String(value).slice(0, 10) : "");
-  const newest = (rows) => rows.map((s) => day(s.updated_at || s.created_at)).sort().pop() || "";
+  const { states, cities, newest } = listSeoPages(schools);
   const entries = CORE_SITEMAP_PATHS.map((url) => ({ url, lastmod: "" }));
   for (const school of schools.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
     const page = renderSchoolPage(school);
     if (page.indexable) entries.push({ url: page.canonical, lastmod: newest([school]) });
   }
-  for (const state of [...groups.byState.keys()].sort()) {
-    const page = renderStatePage(state, groups);
-    if (page.indexable) entries.push({ url: page.canonical, lastmod: newest(groups.byState.get(state)) });
-  }
-  for (const key of [...groups.byCity.keys()].sort()) {
-    const page = renderCityPage(key, groups);
-    if (page.indexable) entries.push({ url: page.canonical, lastmod: newest(groups.byCity.get(key).schools) });
+  for (const page of [...states, ...cities]) {
+    if (page.indexable) entries.push({ url: page.url, lastmod: page.lastmod });
   }
   const urls = entries.map(({ url, lastmod }) =>
     `  <url><loc>${SITE}${escapeHtml(url)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`);
@@ -474,11 +514,19 @@ export function renderSitemap(schools) {
 }
 
 // "Browse by state" block baked into directory.html for crawlers and no-JS
-// visitors. directory.html also rebuilds this list from live data on load.
+// visitors (only states with schools). directory.html also rebuilds this list
+// from live data on load.
 export function renderStateLinksBlock(schools) {
   const states = [...groupSchools(schools).byState.keys()].sort();
   const links = states
-    .map((state) => `<li><a href="/states/${escapeHtml(state)}">${escapeHtml(STATE_NAMES[state] || state)} (${escapeHtml(state)})</a></li>`)
+    .map((state) => `<li><a href="/states/${escapeHtml(state)}">${escapeHtml(usStates.name(state))} (${escapeHtml(state)})</a></li>`)
     .join("\n        ");
   return `<!-- GENERATED STATE LINKS:START -->\n    <nav class="directory-state-links" aria-label="Browse schools by state">\n      <h2 class="directory-state-links__title">Browse by state</h2>\n      <ul class="directory-state-links__list">\n        ${links}\n      </ul>\n    </nav>\n    <!-- GENERATED STATE LINKS:END -->`;
+}
+
+// The directory intro, baked for crawlers and no-JS visitors; directory.html
+// updates the count from live data on load.
+export function renderDirectoryIntro(schools) {
+  const count = groupSchools(schools).byState.size;
+  return `<!-- GENERATED DIRECTORY INTRO:START --><p>Browse Islamic schools across <span data-dir-state-count>${count}</span> U.S. <span data-dir-state-word>${count === 1 ? "state" : "states"}</span>. Filter by state, city, and grade level to find the right fit for your family.</p><!-- GENERATED DIRECTORY INTRO:END -->`;
 }

@@ -109,9 +109,15 @@ test("source text is escaped (no HTML injection through the source field)", () =
 test(".vercelignore keeps SQL, docs, prototypes, archives, scripts and tests out of the deployment", () => {
   const lines = readFileSync(at(".vercelignore"), "utf8").split(/\r?\n/).map((l) => l.trim());
   for (const pattern of ["/supabase-*.sql", "/user-auth-setup.sql", "/*.docx", "/*.md", "/prototype/",
-    "/islamicschoolreview-deploy/", "/islamicschoolreview-deploy.zip", "/zivygJL4", "/scripts/", "/tests/"]) {
+    "/islamicschoolreview-deploy/", "/islamicschoolreview-deploy.zip", "/zivygJL4", "/scripts/*", "/tests/"]) {
     assert.ok(lines.includes(pattern), `missing ${pattern}`);
   }
+  // The build step (vercel.json buildCommand) needs its script uploaded; it is
+  // the only re-included file. "/scripts/*" (not "/scripts/") makes that work.
+  const buildCommand = JSON.parse(readFileSync(at("vercel.json"), "utf8")).buildCommand || "";
+  assert.ok(buildCommand.includes("scripts/generate-seo-pages.mjs"));
+  assert.ok(lines.includes("!/scripts/generate-seo-pages.mjs"), "build script must stay uploaded");
+  assert.deepEqual(lines.filter((l) => l.startsWith("!")), ["!/scripts/generate-seo-pages.mjs"]);
   // Files the live site needs must not be ignored.
   for (const needed of ["/api/", "/assets/", "/data/", "/school.html", "/index.html"]) {
     assert.ok(!lines.includes(needed), `${needed} must stay deployed`);

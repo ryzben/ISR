@@ -140,7 +140,8 @@ islamicschoolreview/
 │   ├── school-page.mjs           # Renders /schools/<slug> on request from Supabase
 │   ├── seo-page.mjs              # Renders /states/<ST>, /cities/<ST>/<city>, /sitemap.xml on request
 │   └── _lib/                     # Shared templates (school-page.mjs), Supabase reads (data.mjs), headers (http.mjs)
-├── scripts/generate-seo-pages.mjs # Only refreshes the crawler copy of "Browse by state" in directory.html
+├── scripts/generate-seo-pages.mjs # Build step (vercel.json buildCommand): lists state/city pages, bakes directory.html's fallback state list
+├── assets/us-states.js           # The one list of 50 states + DC: code, name, slug, state-page data
 ├── claim.html                    # Claim Your School form → Formspree + verified badge
 ├── jobs.html                     # Jobs board waitlist page (full launch Q3 2026)
 ├── signin.html                   # Sign in + forgot password (Supabase recover endpoint)
@@ -262,7 +263,14 @@ User-specific data protected by RLS — each user can only read/write their own 
 - Found: `200`, edge-cached 60 s (`s-maxage=60, stale-while-revalidate=60`). Unknown or malformed: real `404`, `no-store`, so a URL that 404'd before publishing works the moment the school is published
 - If Supabase is down they fall back to `/data/schools.json`, then a `503`
 - Pages under 60 words get `noindex` and are left out of the sitemap (unchanged rule). Sitemap `lastmod` = newest `updated_at` of the school(s) on the page
-- Publishing never needs a redeploy. `node scripts/generate-seo-pages.mjs` now only refreshes the "Browse by state" block baked into `directory.html` for crawlers; the directory rebuilds that list from live data in the browser anyway
+- Publishing never needs a redeploy. State and city pages exist **only while they have at least one school**: a state or city with none has no page (normal `404.html`), no link, no directory entry and no sitemap entry. `/states/massachusetts` and `/states/ma` 301 to `/states/MA`
+- State names, slugs and page data (title, meta, breadcrumb) for all 50 states + DC live in `assets/us-states.js`. Every page uses it (server templates, directory, profile, homepage). Don't add another state list anywhere
+- `node scripts/generate-seo-pages.mjs` runs on every Vercel build (`buildCommand` in `vercel.json`). It reads every school from Supabase, prints the state/city pages that exist (index/noindex) and the sitemap size, and bakes the "Browse by state" list and state count into `directory.html` as a fallback for crawlers, no-JS visitors and a failed data load. `--check` prints without writing. If Supabase is unreachable on Vercel the build continues with the committed copy
+- The directory loads the "Browse by state" list, state count and state dropdown **live from the data on every page load**, so nothing depends on a rebuild
+- `.vercelignore` must keep the build script uploaded: `/scripts/*` then `!/scripts/generate-seo-pages.mjs` (a bare `/scripts/` can't be re-included)
+
+### No automatic deploys on data changes
+Owner decision (2026-12-09): no Vercel Deploy Hook and no database trigger that redeploys. State, city and sitemap pages are rendered live, and the directory's state list loads live, so a data change never needs a deploy. Deploys happen only with the owner's OK.
 
 ### Reviews (`school.html` + `write-review.html`)
 - Each school detail page loads reviews from Supabase and shows avg rating

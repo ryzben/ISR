@@ -505,7 +505,7 @@
   <div class="container">
     <div class="breadcrumbs"><a href="index">Home</a> · <span>Directory</span> · <span id="crumbScope">All states</span></div>
     <h1>Islamic schools across the U.S.</h1>
-    <p>Browse Islamic schools across Florida, Texas, California, New York, New Jersey, and Iowa. Filter by state, city, and grade level to find the right fit for your family.</p>
+    <!-- GENERATED DIRECTORY INTRO:START --><p>Browse Islamic schools across <span data-dir-state-count>11</span> U.S. <span data-dir-state-word>states</span>. Filter by state, city, and grade level to find the right fit for your family.</p><!-- GENERATED DIRECTORY INTRO:END -->
 
     <form id="dirSearch" class="dir-search-bar" autocomplete="off">
       <div class="search-input-wrap">
@@ -536,9 +536,13 @@
         <li><a href="/states/FL">Florida (FL)</a></li>
         <li><a href="/states/GA">Georgia (GA)</a></li>
         <li><a href="/states/IA">Iowa (IA)</a></li>
+        <li><a href="/states/MA">Massachusetts (MA)</a></li>
         <li><a href="/states/NJ">New Jersey (NJ)</a></li>
+        <li><a href="/states/NV">Nevada (NV)</a></li>
         <li><a href="/states/NY">New York (NY)</a></li>
         <li><a href="/states/TX">Texas (TX)</a></li>
+        <li><a href="/states/VA">Virginia (VA)</a></li>
+        <li><a href="/states/WY">Wyoming (WY)</a></li>
       </ul>
     </nav>
     <!-- GENERATED STATE LINKS:END -->
@@ -610,6 +614,7 @@
     schoolStatus,
     showVerified,
   } from "./assets/schools-data.js?v=fc3b93b3a2";
+  import "./assets/us-states.js?v=cbd2d86a2a";
 
   // ---- DOM refs ----
   const form          = document.getElementById("dirSearch");
@@ -625,20 +630,9 @@
   // module scope and let readUrl() seed it once at boot.
   let currentQ = "";
 
-  // All 50 states + DC (keep in sync with api/_lib/school-page.mjs).
-  const STATE_NAMES = {
-    AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
-    CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia",
-    FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois",
-    IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana",
-    ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
-    MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada",
-    NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York",
-    NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon",
-    PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
-    TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia",
-    WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
-  };
+  // All 50 states + DC: the shared list in assets/us-states.js.
+  const US_STATES = globalThis.ISR_US_STATES;
+  const STATE_NAMES = US_STATES.names;
 
   // ---- State helpers ----
   function escapeHtml(s) {
@@ -822,23 +816,26 @@
       city:  (p.get("city")  || "").trim(),
       grade: normalizeGrade(p.get("grade")),
     };
-    // Map full state names to codes ("Florida" → "FL").
-    const NAME_TO_CODE = {
-      FLORIDA: "FL", TEXAS: "TX", CALIFORNIA: "CA",
-      "NEW YORK": "NY", "NEW JERSEY": "NJ", IOWA: "IA",
-    };
-    if (NAME_TO_CODE[c.state]) c.state = NAME_TO_CODE[c.state];
-    // Homepage hero passes a free-text q — try to pull a state code or full
-    // state name out of it.
+    // Map full state names or slugs to codes ("Florida" / "new-york" → "FL" / "NY").
+    if (c.state) c.state = US_STATES.code(c.state) || c.state;
+    // Homepage hero passes a free-text q — try to pull a state out of it: any
+    // full state name ("Cambridge massachusetts"), a code after a comma at the
+    // end ("Cambridge, MA", "jacksonville, fl"), or an upper-case code on its
+    // own ("TX"). A bare lower-case code is not matched, since "in", "or",
+    // "me" and "hi" are ordinary words.
+    let stateText = "";
+    let stateAtEnd = false; // a code is only stripped from the end of q
     if (c.q && !c.state) {
-      const m = c.q.match(/\b(FL|Florida|TX|Texas|CA|California|NY|New York|NJ|New Jersey)\b/i);
-      if (m) {
-        const mv = m[1].toLowerCase();
-        if (mv === "fl" || mv === "florida")          c.state = "FL";
-        else if (mv === "tx" || mv === "texas")       c.state = "TX";
-        else if (mv === "ca" || mv === "california")  c.state = "CA";
-        else if (mv === "ny" || mv === "new york")    c.state = "NY";
-        else if (mv === "nj" || mv === "new jersey")  c.state = "NJ";
+      const byLength = US_STATES.list.slice().sort((a, b) => b.name.length - a.name.length);
+      const named = byLength.find((s) => new RegExp(`\\b${s.name}\\b`, "i").test(c.q));
+      const coded = c.q.match(/,\s*([A-Za-z]{2})\s*$/) || c.q.match(/^\s*([A-Z]{2})\s*$/);
+      if (named) {
+        c.state = named.code;
+        stateText = named.name;
+      } else if (coded && US_STATES.isCode(coded[1].toUpperCase())) {
+        c.state = coded[1].toUpperCase();
+        stateText = coded[1];
+        stateAtEnd = true;
       }
     }
     // Free-text q sometimes contains a city we recognize ("Jacksonville, FL").
@@ -855,8 +852,9 @@
     if (c.city) {
       c.q = c.q.replace(new RegExp(c.city + '[\\s,]*', 'i'), '').trim();
     }
-    if (c.state) {
-      c.q = c.q.replace(/\b(FL|TX|CA|NY|NJ|Florida|Texas|California|New York|New Jersey)\b[,\s]*/gi, '').trim();
+    if (stateText) {
+      const pattern = stateAtEnd ? `,?\\s*\\b${stateText}\\s*$` : `\\b${stateText}\\b[,\\s]*`;
+      c.q = c.q.replace(new RegExp(pattern, "i"), '').trim();
     }
     c.q = c.q.replace(/^[,\s]+|[,\s]+$/g, '').trim();
     return c;
@@ -907,17 +905,26 @@
     _statesList = await uniqueStates();
     stateSel.innerHTML = `<option value="">All states</option>` +
       _statesList.map((s) => `<option value="${s}">${STATE_NAMES[s] || s}</option>`).join("");
-    renderStateLinks();
+    renderStateSummary();
   }
 
-  // The "Browse by state" list is baked into the HTML for crawlers; rebuild it
-  // from live data so a newly published state shows without a redeploy.
-  function renderStateLinks() {
+  // "Browse by state" links and the intro's state count, from live data on
+  // every load (like the dropdown), so a newly published state shows without
+  // a rebuild. Only the 50 states + DC have state pages, so only those are
+  // linked and counted. The copy baked into the HTML by
+  // scripts/generate-seo-pages.mjs is just the fallback for crawlers, no-JS
+  // visitors and a failed data load.
+  function renderStateSummary() {
+    const states = _statesList.filter((s) => US_STATES.isCode(s));
+    if (!states.length) return; // keep the baked fallback
     const list = document.querySelector(".directory-state-links__list");
-    if (!list || !_statesList.length) return;
-    list.innerHTML = _statesList
-      .map((s) => `<li><a href="/states/${encodeURIComponent(s)}">${escapeHtml(STATE_NAMES[s] || s)} (${escapeHtml(s)})</a></li>`)
-      .join("");
+    if (list) {
+      list.innerHTML = states
+        .map((s) => `<li><a href="/states/${encodeURIComponent(s)}">${escapeHtml(US_STATES.name(s))} (${escapeHtml(s)})</a></li>`)
+        .join("");
+    }
+    document.querySelectorAll("[data-dir-state-count]").forEach((el) => { el.textContent = String(states.length); });
+    document.querySelectorAll("[data-dir-state-word]").forEach((el) => { el.textContent = states.length === 1 ? "state" : "states"; });
   }
 
   async function rebuildCityOptions(stateCode, preserve) {

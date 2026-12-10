@@ -1,11 +1,8 @@
 import { getSchools, schoolStatus, showVerified } from "./schools-data.js?v=fc3b93b3a2";
+import "./us-states.js?v=cbd2d86a2a";
 
-const STATE_NAMES = {
-  FL: "Florida", TX: "Texas", CA: "California", NY: "New York", NJ: "New Jersey",
-  IA: "Iowa", IL: "Illinois", MI: "Michigan", VA: "Virginia", MD: "Maryland",
-  GA: "Georgia", OH: "Ohio", PA: "Pennsylvania", MN: "Minnesota", CO: "Colorado",
-  WA: "Washington",
-};
+// All 50 states + DC: the shared list in assets/us-states.js.
+const STATE_NAMES = globalThis.ISR_US_STATES.names;
 
 function setAll(selector, value) {
   document.querySelectorAll(selector).forEach((element) => { element.textContent = value; });

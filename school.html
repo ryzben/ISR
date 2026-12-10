@@ -431,7 +431,7 @@
         </section>
 
         <section id="similar">
-          <h2>Similar schools</h2>
+          <h2 id="similarHeading">Similar schools</h2>
           <div class="similar-grid mt-16" id="schoolSimilar">
             <!-- filled by JS -->
           </div>
@@ -475,12 +475,12 @@
     showVerified,
     accreditationText,
   } from "./assets/schools-data.js?v=fc3b93b3a2";
+  import "./assets/us-states.js?v=cbd2d86a2a";
 
   const SUPABASE_URL      = 'https://vprltwjduekabkizlbkv.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwcmx0d2pkdWVrYWJraXpsYmt2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDE3MzEsImV4cCI6MjA5MzIxNzczMX0.oHNRX6q9jXbR8W3yULzWf1bstHVulYJOGghmthQazTA';
-  const STATE_NAMES = {
-    FL: "Florida", TX: "Texas", CA: "California", NY: "New York", NJ: "New Jersey", IA: "Iowa",
-  };
+  // All 50 states + DC: the shared list in assets/us-states.js.
+  const US_STATES = globalThis.ISR_US_STATES;
   const SITE = "https://www.islamicschoolreview.com";
 
   function escapeHtml(s) {
@@ -622,24 +622,29 @@
   function renderSchool(s) {
     const url = `${SITE}/${schoolPagePath(s.id)}`;
     const where = [s.city, s.state].filter(Boolean).join(", ");
+    const stateCode = US_STATES.code(s.state);
+    const stateName = stateCode ? US_STATES.name(stateCode) : String(s.state || "");
+    // "Cambridge, Massachusetts": same wording as the server-rendered title.
+    const place = [s.city, stateName].filter(Boolean).join(", ");
+    const pageTitle = `${s.name} in ${place || "the United States"} | Islamic School Review`;
 
     // ---- HEAD ----
-    document.title = `${s.name} — ${where || "Islamic School Review"}`;
+    document.title = pageTitle;
     setMeta("description", s.description || `${s.name} — an Islamic school listed on IslamicSchoolReview.com.`);
-    setMeta("og:title", `${s.name} — ${where}`, "property");
+    setMeta("og:title", pageTitle, "property");
     setMeta("og:description", s.description || "", "property");
     setMeta("og:url", url, "property");
     if (s.photo_url) setMeta("og:image", s.photo_url, "property");
-    setMeta("twitter:title", `${s.name} — ${where}`);
+    setMeta("twitter:title", pageTitle);
     setMeta("twitter:description", s.description || "");
     if (s.photo_url) setMeta("twitter:image", s.photo_url);
     setCanonical(url);
     setJsonLd(s);
 
     // ---- BREADCRUMBS ----
-    const stateName = STATE_NAMES[s.state] || s.state || "";
-    const stateHref = s.state ? `states/${encodeURIComponent(String(s.state).toUpperCase())}` : "directory";
-    const cityHref  = s.city && s.state ? `cities/${encodeURIComponent(String(s.state).toUpperCase())}/${schoolSlug(s.city)}` : stateHref;
+    // State and city pages exist only for the 50 states + DC (when they have schools).
+    const stateHref = stateCode ? `states/${stateCode}` : "directory";
+    const cityHref  = s.city && stateCode ? `cities/${stateCode}/${schoolSlug(s.city)}` : stateHref;
     $("schoolBreadcrumbs").innerHTML = `
       <a href="index">Home</a> ·
       <a href="directory">Directory</a>
@@ -778,12 +783,20 @@
   async function renderSimilar(currentSchool) {
     try {
       const all = await getSchools();
+      const others = all.filter((s) => s.id !== currentSchool.id);
       // Pick up to 3 schools in the same state, excluding the current one;
       // verified listings first only while the verifiedBadge flag is on.
-      const sameState = filterSchools(all, { state: currentSchool.state })
-        .filter((s) => s.id !== currentSchool.id);
+      const sameState = filterSchools(others, { state: currentSchool.state });
       sameState.sort((a, b) => (showVerified(b) ? 1 : 0) - (showVerified(a) ? 1 : 0));
-      const picks = sameState.slice(0, 3);
+      let picks = sameState.slice(0, 3);
+      // No other school in this state yet: show the most recent listings
+      // instead, and say so honestly rather than calling them "similar".
+      if (!picks.length) {
+        picks = others.slice()
+          .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
+          .slice(0, 3);
+        if (picks.length) $("similarHeading").textContent = "Other schools on ISR";
+      }
       $("schoolSimilar").innerHTML = picks.map(similarCard).join("")
         || `<p class="muted">No similar schools listed yet.</p>`;
     } catch (err) {
