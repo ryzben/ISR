@@ -8,6 +8,7 @@
 - A light runs down the dashed line, stopping at the center of rows 01–05 at 4.1, 5.2, 6.3, 7.4 and 8.5s (evenly spaced, then a hold on row 05 until the reset). A gold check pops in on each of rows 01–04 as the light reaches it. The active row is lightly highlighted and its label turns gold. Chips "6–8", "Quran" and "Hifz" turn gold in turn. The row 05 check pulses once. Everything resets at the end of the loop.
 - Step labels: "01 · Find schools near you", "02 · Choose the grade level", "03 · Pick your programs", "04 · Hear from parents", "05 · Your school, found" (one line each). The panel's screen-reader label lists the same steps.
 - Desktop: the hero's two columns are now 1fr / 1.22fr with a 40px gap (the headline stays on 3 lines at 1280–1440px). Tablet and mobile layouts are unchanged.
+- Row labels are brighter when idle (90% cream instead of 70%): contrast is at least 6.6:1 on every row, 5.6:1 under a row highlight (WCAG AA needs 4.5:1). The gold active color (at least 4.7:1) is unchanged.
 - Reduced motion: no motion or glow. The pin sits on the school, all checks and the selected chips are shown, the light is hidden, and labels keep their normal color.
 
 ### Unchanged

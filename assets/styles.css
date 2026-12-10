@@ -1239,7 +1239,7 @@ main:focus { outline: none; }
 .isr-story__band--r4::before{animation:isr-hl4 10s linear infinite}
 .isr-story__band--loc{height:96px;align-items:flex-start;background:linear-gradient(180deg,#0F5132,#0B3D26)}
 .isr-story__band--done{height:68px;justify-content:flex-start;gap:28px;padding-left:26px;border-bottom:0;background:linear-gradient(180deg,#E7B96A,#D9A24A);animation:isr-done 10s linear infinite}
-.isr-story__lb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:rgba(245,233,207,.7);white-space:nowrap;flex:none}
+.isr-story__lb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:rgba(245,233,207,.9);white-space:nowrap;flex:none}
 .isr-story__band--r1 .isr-story__lb{animation:isr-lb1 10s linear infinite}
 .isr-story__band--r2 .isr-story__lb{animation:isr-lb2 10s linear infinite}
 .isr-story__band--r3 .isr-story__lb{animation:isr-lb3 10s linear infinite}
@@ -1297,10 +1297,10 @@ main:focus { outline: none; }
 @keyframes isr-hl2{0%,43%{opacity:0}44.5%,52%{opacity:1}53.5%,100%{opacity:0}}
 @keyframes isr-hl3{0%,55%{opacity:0}56.5%,63%{opacity:1}64.5%,100%{opacity:0}}
 @keyframes isr-hl4{0%,65%{opacity:0}66.5%,74%{opacity:1}75.5%,100%{opacity:0}}
-@keyframes isr-lb1{0%,2%,50.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}3.5%,49%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
-@keyframes isr-lb2{0%,43%,61.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}44.5%,60%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
-@keyframes isr-lb3{0%,55%,72.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}56.5%,71%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
-@keyframes isr-lb4{0%,65%,83.5%,100%{color:rgba(245,233,207,.7);text-shadow:none}66.5%,82%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb1{0%,2%,50.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}3.5%,49%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb2{0%,43%,61.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}44.5%,60%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb3{0%,55%,72.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}56.5%,71%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
+@keyframes isr-lb4{0%,65%,83.5%,100%{color:rgba(245,233,207,.9);text-shadow:none}66.5%,82%{color:rgb(240,196,110);text-shadow:0 0 10px rgba(240,190,90,.45)}}
 @keyframes isr-on-g{0%,47%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}48.5%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
 @keyframes isr-on-p0{0%,57%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}58.5%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
 @keyframes isr-on-p1{0%,59.5%,97.5%,100%{background:transparent;color:#F5E9CF;border-color:rgba(245,233,207,.35)}61%,96%{background:#E7B96A;color:#0B3D26;border-color:#E7B96A}}
