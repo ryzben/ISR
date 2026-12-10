@@ -62,13 +62,13 @@
     }
     .hero__inner {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
       grid-template-areas:
         "content image"
         "search search"
         "popular popular";
       align-items: stretch;
-      column-gap: 48px;
+      column-gap: 40px;
       row-gap: 24px;
       max-width: 1280px;
       margin: 0 auto;
@@ -775,7 +775,7 @@
     /* ----- MOBILE ----- */
     @media (max-width: 1100px) {
       .hero { padding: 40px 32px 32px; }
-      .hero__inner { column-gap: 32px; }
+      .hero__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
       .hero h1 { margin-bottom: 10px; font-size: 40px; line-height: 1.04; }
       .hero p.lede { margin-bottom: 10px; font-size: 18px; }
       .hero__count { margin-top: 0; }
@@ -843,25 +843,84 @@
     </div>
 
     <figure class="hero__figure">
-      <div class="isr-story" role="img" aria-label="A pin drops on a city, then grade level, programs and parent experiences are matched to find the right school">
-        <div class="isr-story__band isr-story__band--loc">
-          <span class="isr-story__lb">01 · LOCATION</span>
-          <svg class="isr-story__city" viewBox="0 0 480 60" aria-hidden="true"><g fill="#1E6B47"><rect x="0" y="34" width="40" height="26"/><rect x="46" y="22" width="28" height="38"/><rect x="80" y="30" width="54" height="30"/><rect x="300" y="26" width="34" height="34"/><rect x="340" y="16" width="26" height="44"/><rect x="372" y="30" width="60" height="30"/><rect x="438" y="24" width="42" height="36"/></g><g fill="#E7B96A"><rect x="170" y="24" width="96" height="36"/><path d="M160 26 L218 4 L276 26 Z"/><rect x="208" y="40" width="20" height="20" fill="#0B3D26"/></g></svg>
+      <div class="isr-story" role="img" aria-label="Five steps to finding a school: 1, find schools near you; 2, choose the grade level; 3, pick your programs; 4, hear from parents; 5, your school, found">
+        <div class="isr-story__band isr-story__band--loc isr-story__band--r1">
+          <span class="isr-story__lb">01 · FIND SCHOOLS NEAR YOU</span>
+          <svg class="isr-story__city" viewBox="0 0 480 60" aria-hidden="true"><g fill="#1E6B47"><rect x="0" y="34" width="40" height="26"/><rect x="46" y="22" width="28" height="38"/><rect x="80" y="30" width="54" height="30"/><rect x="300" y="26" width="34" height="34"/><rect x="340" y="16" width="26" height="44"/><rect x="372" y="30" width="60" height="30"/><rect x="438" y="24" width="42" height="36"/></g></svg>
+          <svg class="isr-story__house" viewBox="0 0 480 60" aria-hidden="true"><g fill="#E7B96A"><rect x="170" y="24" width="96" height="36"/><path d="M160 26 L218 4 L276 26 Z"/><rect x="208" y="40" width="20" height="20" fill="#0B3D26"/></g><text class="isr-story__school" x="218" y="36.5" text-anchor="middle">SCHOOL</text></svg>
           <svg class="isr-story__pin" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.5 12 32 12 32s12-11.5 12-20.3C24 5.2 18.6 0 12 0z" fill="#E8642A"/><circle cx="12" cy="11.5" r="4.5" fill="#FFF4E0"/></svg>
         </div>
-        <div class="isr-story__band" style="background:#0D4A2E"><span class="isr-story__lb">02 · GRADE LEVEL</span>
+        <div class="isr-story__band isr-story__band--r2" style="background:#0D4A2E"><span class="isr-story__lb">02 · CHOOSE THE GRADE LEVEL</span>
           <div class="isr-story__pills"><span class="isr-story__pill">K–5</span><span class="isr-story__pill is-g">6–8</span><span class="isr-story__pill">9–12</span></div></div>
-        <div class="isr-story__band" style="background:#0B4129"><span class="isr-story__lb">03 · PROGRAMS</span>
+        <div class="isr-story__band isr-story__band--r3" style="background:#0B4129"><span class="isr-story__lb">03 · PICK YOUR PROGRAMS</span>
           <div class="isr-story__pills"><span class="isr-story__pill is-p0">Quran</span><span class="isr-story__pill is-p1">Hifz</span><span class="isr-story__pill">Arabic</span><span class="isr-story__pill">Montessori</span></div></div>
-        <div class="isr-story__band" style="background:#093623;overflow:hidden"><span class="isr-story__lb">04 · PARENT EXPERIENCES</span>
-          <svg class="isr-story__wavebox" viewBox="0 0 600 40" aria-hidden="true"><path class="isr-story__wave" d="M0 20 Q30 4 60 20 T120 20 T180 20 T240 20 T300 20 T360 20 T420 20 T480 20 T540 20 T600 20 T660 20 T720 20" fill="none" stroke="#7FD3A8" stroke-width="3"/></svg></div>
+        <div class="isr-story__band isr-story__band--r4" style="background:#093623;overflow:hidden"><span class="isr-story__lb">04 · HEAR FROM PARENTS</span>
+          <svg class="isr-story__wavebox" viewBox="0 0 600 40" aria-hidden="true"><path class="isr-story__wave" d="M0 20 Q30 4 60 20 T120 20 T180 20 T240 20 T300 20 T360 20 T420 20 T480 20 T540 20 T600 20 T660 20 T720 20 T780 20 T840 20 T900 20 T960 20 T1020 20 T1080 20" fill="none" stroke="#7FD3A8" stroke-width="3"/></svg></div>
         <div class="isr-story__band isr-story__band--done">
-          <span class="isr-story__check"><span class="isr-story__ring"></span><span class="isr-story__dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7B96A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></span>
-          <span class="isr-story__lb" style="color:#0B3D26;font-size:12px">05 · THE RIGHT SCHOOL</span></div>
+          <span class="isr-story__check" aria-hidden="true"><span class="isr-story__ring"></span><span class="isr-story__dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7B96A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></span>
+          <span class="isr-story__lb" style="color:#0B3D26;font-size:12px">05 · YOUR SCHOOL, FOUND</span></div>
         <div class="isr-story__line" aria-hidden="true"></div>
+        <span class="isr-story__tick isr-story__tick--1" aria-hidden="true">✓</span>
+        <span class="isr-story__tick isr-story__tick--2" aria-hidden="true">✓</span>
+        <span class="isr-story__tick isr-story__tick--3" aria-hidden="true">✓</span>
+        <span class="isr-story__tick isr-story__tick--4" aria-hidden="true">✓</span>
         <span class="isr-story__probe" aria-hidden="true"></span>
       </div>
     </figure>
+    <script>
+      // School Finder Story: measure row centers and the pin's path from the
+      // layout (CSS custom properties read by the 10s animation in styles.css).
+      (function () {
+        var story = document.querySelector(".isr-story");
+        if (!story) return;
+        function measure() {
+          var box = story.getBoundingClientRect();
+          var bands = story.querySelectorAll(".isr-story__band");
+          story.style.setProperty("--y0", "10px");
+          bands.forEach(function (b, i) {
+            var r = b.getBoundingClientRect();
+            story.style.setProperty("--y" + (i + 1), Math.round(r.top - box.top + r.height / 2) + "px");
+          });
+          var band = bands[0], city = story.querySelector(".isr-story__city"), label = band.querySelector(".isr-story__lb");
+          var br = band.getBoundingClientRect(), cr = city.getBoundingClientRect(), lr = label.getBoundingClientRect();
+          // viewBox 480x60, preserveAspectRatio xMidYMid meet
+          var s = Math.min(cr.width / 480, cr.height / 60);
+          var ox = cr.left - br.left + (cr.width - 480 * s) / 2, oy = cr.top - br.top + (cr.height - 60 * s) / 2;
+          function pt(x, y) { return { x: ox + x * s, y: oy + y * s }; }
+          var lab = { l: lr.left - br.left - 4, r: lr.right - br.left + 4, b: lr.bottom - br.top + 3 };
+          // Keep the pin (26x35, scaled from its tip) clear of the row label, at
+          // every stop and along the straight glide between stops. The landing
+          // spot on the school never moves (unless the label itself is above it).
+          function floor(k) { return lab.b + 35 * k; }
+          function hits(x0, x1, k) { return Math.max(x0, x1) + 13 * k > lab.l && Math.min(x0, x1) - 13 * k < lab.r; }
+          function clear(p, k) { if (hits(p.x, p.x, k)) p.y = Math.max(p.y, floor(k)); return p; }
+          var rest = clear(pt(218, 26), 1);
+          var stops = [pt(20, 34), pt(60, 22), pt(107, 30), { x: rest.x - 34 * s, y: rest.y - 6 }];
+          var scales = [.75, .75, .75, .88];
+          // Last glide (lift -> school): start it right of the label if it would cross it.
+          if (rest.x - 13 > lab.r && hits(stops[3].x, rest.x, 1)) stops[3].x = Math.min(rest.x, lab.r + 13 * .88 + 1);
+          stops.forEach(function (p, i) { clear(p, scales[i]); });
+          for (var i = 0; i < stops.length - 1; i++) {
+            var k = Math.max(scales[i], scales[i + 1]);
+            if (hits(stops[i].x, stops[i + 1].x, k)) {
+              stops[i].y = Math.max(stops[i].y, floor(k));
+              stops[i + 1].y = Math.max(stops[i + 1].y, floor(k));
+            }
+          }
+          story.style.setProperty("--pin-left", (rest.x - 13) + "px");
+          story.style.setProperty("--pin-top", (rest.y - 35) + "px");
+          stops.forEach(function (p, i) {
+            story.style.setProperty("--p" + i + "x", Math.round(p.x - rest.x) + "px");
+            story.style.setProperty("--p" + i + "y", Math.round(p.y - rest.y) + "px");
+          });
+          var bounce = clear({ x: rest.x, y: rest.y - 7 }, 1);
+          story.style.setProperty("--p4y", Math.round(bounce.y - rest.y) + "px");
+        }
+        measure();
+        if (window.ResizeObserver) new ResizeObserver(measure).observe(story);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      })();
+    </script>
 
     <form class="hero-search" action="directory" method="get" aria-label="School search">
       <div class="hero-search__row">

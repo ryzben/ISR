@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-09 — Homepage hero: School Finder story steps (`feat/hero-story-steps`)
+
+### Changed (homepage hero panel only)
+- One shared 10-second loop drives all panel motion. The map pin hops along the building tops and lands on the school house at about 4.0s with a small bounce. The house glows for about 2s, and the pin fades out from 9.0 to 9.6s. The pin path is computed from the layout so it never covers the row 01 label.
+- The school house now carries a "SCHOOL" label above the door.
+- A light runs down the dashed line, stopping at the center of rows 01–05 at 4.1, 5.4, 6.9, 8.1 and 8.5s. A gold check pops in on each of rows 01–04 as the light reaches it. The active row is lightly highlighted and its label turns gold. Chips "6–8", "Quran" and "Hifz" turn gold in turn. The row 05 check pulses once. Everything resets at the end of the loop.
+- Step labels: "01 · Find schools near you", "02 · Choose the grade level", "03 · Pick your programs", "04 · Hear from parents", "05 · Your school, found" (one line each). The panel's screen-reader label lists the same steps.
+- Desktop: the hero's two columns are now 1fr / 1.22fr with a 40px gap (the headline stays on 3 lines at 1280–1440px). Tablet and mobile layouts are unchanged.
+- Reduced motion: no motion or glow. The pin sits on the school, all checks and the selected chips are shown, the light is hidden, and labels keep their normal color.
+
+### Unchanged
+- Hero headline, intro text, search, popular links and colors.
 ## Unreleased — Parent journey audit fixes (`fix/audit-parent-journey`, not deployed)
 
 ### Fixed
