@@ -904,20 +904,26 @@
     _statesList = await uniqueStates();
     stateSel.innerHTML = `<option value="">All states</option>` +
       _statesList.map((s) => `<option value="${s}">${STATE_NAMES[s] || s}</option>`).join("");
-    renderStateLinks();
-    const stateCount = _statesList.filter((s) => US_STATES.isCode(s)).length;
-    document.querySelectorAll("[data-dir-state-count]").forEach((el) => { el.textContent = String(stateCount); });
-    document.querySelectorAll("[data-dir-state-word]").forEach((el) => { el.textContent = stateCount === 1 ? "state" : "states"; });
+    renderStateSummary();
   }
 
-  // The "Browse by state" list is baked into the HTML for crawlers; rebuild it
-  // from live data so a newly published state shows without a redeploy.
-  function renderStateLinks() {
+  // "Browse by state" links and the intro's state count, from live data on
+  // every load (like the dropdown), so a newly published state shows without
+  // a rebuild. Only the 50 states + DC have state pages, so only those are
+  // linked and counted. The copy baked into the HTML by
+  // scripts/generate-seo-pages.mjs is just the fallback for crawlers, no-JS
+  // visitors and a failed data load.
+  function renderStateSummary() {
+    const states = _statesList.filter((s) => US_STATES.isCode(s));
+    if (!states.length) return; // keep the baked fallback
     const list = document.querySelector(".directory-state-links__list");
-    if (!list || !_statesList.length) return;
-    list.innerHTML = _statesList
-      .map((s) => `<li><a href="/states/${encodeURIComponent(s)}">${escapeHtml(STATE_NAMES[s] || s)} (${escapeHtml(s)})</a></li>`)
-      .join("");
+    if (list) {
+      list.innerHTML = states
+        .map((s) => `<li><a href="/states/${encodeURIComponent(s)}">${escapeHtml(US_STATES.name(s))} (${escapeHtml(s)})</a></li>`)
+        .join("");
+    }
+    document.querySelectorAll("[data-dir-state-count]").forEach((el) => { el.textContent = String(states.length); });
+    document.querySelectorAll("[data-dir-state-word]").forEach((el) => { el.textContent = states.length === 1 ? "state" : "states"; });
   }
 
   async function rebuildCityOptions(stateCode, preserve) {

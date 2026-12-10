@@ -140,7 +140,7 @@ islamicschoolreview/
 │   ├── school-page.mjs           # Renders /schools/<slug> on request from Supabase
 │   ├── seo-page.mjs              # Renders /states/<ST>, /cities/<ST>/<city>, /sitemap.xml on request
 │   └── _lib/                     # Shared templates (school-page.mjs), Supabase reads (data.mjs), headers (http.mjs)
-├── scripts/generate-seo-pages.mjs # Build step (vercel.json buildCommand): lists state/city pages, bakes directory.html's state list
+├── scripts/generate-seo-pages.mjs # Build step (vercel.json buildCommand): lists state/city pages, bakes directory.html's fallback state list
 ├── assets/us-states.js           # The one list of 50 states + DC: code, name, slug, state-page data
 ├── claim.html                    # Claim Your School form → Formspree + verified badge
 ├── jobs.html                     # Jobs board waitlist page (full launch Q3 2026)
@@ -265,17 +265,12 @@ User-specific data protected by RLS — each user can only read/write their own 
 - Pages under 60 words get `noindex` and are left out of the sitemap (unchanged rule). Sitemap `lastmod` = newest `updated_at` of the school(s) on the page
 - Publishing never needs a redeploy. State and city pages exist **only while they have at least one school**: a state or city with none has no page (normal `404.html`), no link, no directory entry and no sitemap entry. `/states/massachusetts` and `/states/ma` 301 to `/states/MA`
 - State names, slugs and page data (title, meta, breadcrumb) for all 50 states + DC live in `assets/us-states.js`. Every page uses it (server templates, directory, profile, homepage). Don't add another state list anywhere
-- `node scripts/generate-seo-pages.mjs` runs on every Vercel build (`buildCommand` in `vercel.json`). It reads every school from Supabase, prints the state/city pages that exist (index/noindex) and the sitemap size, and bakes the "Browse by state" list and state count into `directory.html` for crawlers and no-JS visitors. `--check` prints without writing. If Supabase is unreachable on Vercel the build continues with the committed copy
+- `node scripts/generate-seo-pages.mjs` runs on every Vercel build (`buildCommand` in `vercel.json`). It reads every school from Supabase, prints the state/city pages that exist (index/noindex) and the sitemap size, and bakes the "Browse by state" list and state count into `directory.html` as a fallback for crawlers, no-JS visitors and a failed data load. `--check` prints without writing. If Supabase is unreachable on Vercel the build continues with the committed copy
+- The directory loads the "Browse by state" list, state count and state dropdown **live from the data on every page load**, so nothing depends on a rebuild
+- `.vercelignore` must keep the build script uploaded: `/scripts/*` then `!/scripts/generate-seo-pages.mjs` (a bare `/scripts/` can't be re-included)
 
-### Automatic rebuild when schools change (migration 08)
-A change to `schools` (insert, update, delete) triggers a Vercel build, debounced: the hook is called once edits have been quiet for 2 minutes (or 10 minutes after the first change if edits keep coming), and at most once every 5 minutes. The trigger only marks "rebuild wanted"; a `pg_cron` job makes the call with `pg_net`, so saving a school is never slowed by Vercel. A plain Dashboard "Database Webhook" would fire once per row with no debouncing, which is why this is SQL.
-
-Setup (owner, once):
-1. **Vercel**: Project → Settings → Git → Deploy Hooks → create a hook named `supabase-schools` for branch `main`. Copy the URL. It is a secret: anyone with it can trigger builds. Never commit it.
-2. **Supabase (staging first, then production)**: Project Settings → Vault → Add new secret, name `vercel_deploy_hook_url`, value = the hook URL.
-3. SQL Editor: run `supabase-migration-08-auto-rebuild.sql`, then `supabase-migration-08-checks.sql` (every row PASS).
-4. Test: edit any school in /admin; within about 3 minutes a new deployment appears in Vercel → Deployments. Status: `SELECT * FROM private.site_rebuild_state;`
-5. To stop it: `supabase-migration-08-rollback.sql`. To rotate the URL: delete the hook in Vercel, create a new one, update the Vault secret.
+### No automatic deploys on data changes
+Owner decision (2026-12-09): no Vercel Deploy Hook and no database trigger that redeploys. State, city and sitemap pages are rendered live, and the directory's state list loads live, so a data change never needs a deploy. Deploys happen only with the owner's OK.
 
 ### Reviews (`school.html` + `write-review.html`)
 - Each school detail page loads reviews from Supabase and shows avg rating

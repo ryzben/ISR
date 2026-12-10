@@ -9,9 +9,11 @@
 //
 // The pages themselves, and /sitemap.xml, are rendered on request by
 // api/seo-page.mjs from the same data and the same code (listSeoPages), so they
-// are always current, even between builds. This script bakes the parts of
-// directory.html that crawlers and no-JS visitors see (the "Browse by state"
-// links and the state count) and checks that everything agrees.
+// are always current, even between builds. The directory also loads its
+// "Browse by state" links and state count live in the browser. This script
+// only bakes a fallback copy of those into directory.html (for crawlers,
+// no-JS visitors and a failed data load) and checks that everything agrees.
+// Nothing depends on a rebuild; there are no automatic deploys on data changes.
 //
 // Builds never fail because Supabase is unreachable: directory.html then keeps
 // its committed copy (the page also refreshes these from live data in the browser).

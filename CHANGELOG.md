@@ -4,9 +4,9 @@
 
 ### Added
 - `assets/us-states.js`: the one list of all 50 states + DC (code, full name, slug, and state-page title, meta description and breadcrumb). Used by the server templates, the build script, the directory, the school profile and the homepage.
-- Build step: `vercel.json` `buildCommand` runs `scripts/generate-seo-pages.mjs` on every deploy. It reads every school from Supabase, lists the state and city pages that exist, and bakes the directory's "Browse by state" list and state count. No hard-coded state or city lists.
+- Build step: `vercel.json` `buildCommand` runs `scripts/generate-seo-pages.mjs` on every deploy. It reads every school from Supabase, lists the state and city pages that exist, and bakes a fallback copy of the directory's "Browse by state" list and state count. No hard-coded state or city lists.
+- Directory: the "Browse by state" list and the state count load live from the data on every page load (like the state dropdown), so no rebuild is ever needed for a new state.
 - `/states/massachusetts` and `/states/ma` redirect (301) to `/states/MA`.
-- Migration 08 (not yet run): debounced Vercel rebuild when the `schools` table changes (trigger + `pg_cron` + `pg_net`, hook URL in Supabase Vault). Setup steps are in the README.
 - `tests/state-city-pages.test.mjs`.
 
 ### Fixed
